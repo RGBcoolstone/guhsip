@@ -1,10 +1,5 @@
-import { redirect } from "next/navigation";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
-import FeedClient from "./FeedClient";
+import FeedClient from "@/components/feed/feed-client";
 
-export default async function FeedPage() {
-  const supabase = await getSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login?next=/feed");
+export default function FeedPage() {
   return <FeedClient />;
 }
