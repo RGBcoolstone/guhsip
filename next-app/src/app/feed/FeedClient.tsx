@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -20,7 +20,6 @@ const communities = [
   ["reviews", "Reviews", "⭐", "Your honest takes"],
 ] as const;
 const types = [["gist", "Gist"], ["review", "Review"], ["fun", "Fun"], ["question", "Question"]] as const;
-const emojis = ["😀","😂","🤣","😍","🥰","😎","🤩","🥳","😭","🤔","😏","🔥","💯","✨","❤️","🖤","💚","🍵","👀","🎉","🎓","⚽","🎵"];
 const supabase = getSupabaseBrowserClient();
 const timeAgo = (value: string) => {
   const mins = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000));
@@ -51,15 +50,15 @@ export default function FeedClient() {
 
   const load = useCallback(async (uid = userId, comm = community, type = postType, feedTab = tab) => {
     if (!uid) return;
+    const f = await supabase.from("follows").select("following_id").eq("follower_id", uid);
+    const followedIds = (f.data || []).map((x: {following_id:string}) => x.following_id);
+    setFollowing(followedIds);
     let query = supabase.from("posts").select("id,body,image_url,created_at,author_id,community_id,post_type,rating,view_count,profiles!author_id(username,avatar_url,verified),surprises(user_id),comments(count)").order("created_at", { ascending: false }).limit(50);
     if (comm) query = query.eq("community_id", comm);
     if (type) query = query.eq("post_type", type);
     if (feedTab === "following") {
-      const f = await supabase.from("follows").select("following_id").eq("follower_id", uid);
-      const ids = (f.data || []).map((x: {following_id:string}) => x.following_id);
-      setFollowing(ids);
-      if (!ids.length) { setPosts([]); return; }
-      query = query.in("author_id", ids);
+      if (!followedIds.length) { setPosts([]); return; }
+      query = query.in("author_id", followedIds);
     }
     const { data, error } = await query;
     if (error) { setNotice("Couldn't load the conversation. Please refresh and try again."); return; }
@@ -79,7 +78,6 @@ export default function FeedClient() {
   }, []);
   useEffect(() => { if (userId) void load(userId, community, postType, tab); }, [userId, community, postType, tab, load]);
 
-  const selectedCommunity = useMemo(() => communities.find(c => c[0] === community)?.[1] || "All communities", [community]);
 
   async function submitPost(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -89,7 +87,8 @@ export default function FeedClient() {
     try {
       if (photo) {
         if (!/^image\/(jpeg|png|webp)$/i.test(photo.type) || photo.size > 10 * 1024 * 1024) throw new Error("Choose a JPEG, PNG or WebP image under 10 MB.");
-        const path = userId + "/" + Date.now() + ".jpg";
+        const extension = photo.type.split("/")[1];
+        const path = userId + "/" + Date.now() + "." + extension;
         const upload = await supabase.storage.from("post-images").upload(path, photo, { contentType: photo.type, upsert: false });
         if (upload.error) throw upload.error;
         imageUrl = supabase.storage.from("post-images").getPublicUrl(path).data.publicUrl;
