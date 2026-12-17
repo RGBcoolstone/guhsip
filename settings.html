@@ -24,7 +24,7 @@
 <script>
 guard().then(async id => {
   if (!id) return;
-  const a = await sb.from('admins').select('user_id').maybeSingle();
+  const a = await sb.from('admins').select('user_id').eq('user_id', id).maybeSingle();
   if (a.data) $('adm').innerHTML = '<div class="sh">Admin</div><a class="card srow" href="admin.html"><span>Admin dashboard</span><span>&gt;</span></a>';
 });
 $('out').onclick = async () => { await sb.auth.signOut(); location.href = 'index.html'; };
