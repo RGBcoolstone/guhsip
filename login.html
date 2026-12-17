@@ -11,7 +11,7 @@
     <form id="f">
       <input id="em" type="email" autocomplete="email" placeholder="Email" hidden>
       <input id="u" type="text" autocomplete="username" placeholder="Email or username" aria-label="Email or username" required>
-      <input id="p" type="password" autocomplete="current-password" placeholder="Password (8+ characters)" aria-label="Password" required>
+      <div class="pw"><input id="p" type="password" autocomplete="current-password" placeholder="Password (8+ characters)" aria-label="Password" required>      <button type="button" id="togglePassword" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <label id="tr" class="terms" hidden><input id="t" type="checkbox"><span>I'm 18 or older. I won't post threats, harassment, hate, nudes or doxxing, or target named students or staff. I'm responsible for what I post, and GUHSIP isn't. My email is stored privately and may be shared with authorities if the law requires. Rule-breaking posts and accounts get removed. <a href="rules.html" target="_blank">Read the rules</a>.</span></label>
       <button id="go" class="btn full">Log in</button><p id="msg" class="msg"></p>
     </form>
@@ -67,6 +67,7 @@
     return requested || 'feed.html';
   };
   let mode = 'login';
+  const setBusy = (busy, label) => { el('go').disabled = busy; el('gg').disabled = busy; el('go').textContent = busy ? (label || 'Please wait…') : (mode === 'signup' ? 'Create account' : 'Log in'); };
   let client;
   try {
     if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_KEY) throw new Error('GUHSIP authentication is not configured. Refresh and try again.');
@@ -75,6 +76,7 @@
     message(error.message || 'GUHSIP could not connect. Refresh and try again.');
     el('go').disabled = true;
     el('gg').disabled = true;
+    message('Connecting to Google…', true);
     return;
   }
 
@@ -88,7 +90,7 @@
     el('u').placeholder = signup ? 'Username (shown to others)' : 'Email or username';
     el('p').autocomplete = signup ? 'new-password' : 'current-password';
     el('go').textContent = signup ? 'Create account' : 'Log in';
-    el('go').disabled = false;
+    setBusy(false);
     message('');
   }
   el('tl').addEventListener('click', () => {
@@ -112,7 +114,7 @@
     const usernameOrEmail = el('u').value.trim().toLowerCase();
     const password = el('p').value;
     if (password.length < 8) return message('Password must be at least 8 characters.');
-    el('go').disabled = true;
+    setBusy(true, mode === 'signup' ? 'Creating account…' : 'Logging in…');
     try {
       if (mode === 'login') {
         const {data, error} = await client.auth.signInWithPassword({
@@ -172,7 +174,7 @@
     } catch (error) {
       message(friendlyError(error));
     } finally {
-      if (!form.hidden) el('go').disabled = false;
+      if (!form.hidden) setBusy(false);
     }
   });
 
@@ -189,6 +191,13 @@
       message(friendlyError(error));
       el('gg').disabled = false;
     }
+  });
+
+  el('togglePassword').addEventListener('click', () => {
+    const input = el('p'), show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    el('togglePassword').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    el('togglePassword').setAttribute('aria-pressed', String(show));
   });
 
   el('fg').addEventListener('click', event => {
