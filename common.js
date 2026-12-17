@@ -61,7 +61,7 @@ async function guard(optional) {
   const { data } = await sb.auth.getSession();
   if (!data.session) { if (!optional) { sessionStorage.setItem('next', location.pathname.split('/').pop() + location.search); location.href = 'index.html'; } return null; }
   me = data.session.user.id;
-  document.body.classList.add('has-side');
+  document.body.classList.add('has-side','holiday-app');
   if (!document.querySelector('.christmas-lights')) {
     document.body.insertAdjacentHTML('afterbegin', '<div class="christmas-lights app-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>');
     document.body.classList.add('holiday-app');
