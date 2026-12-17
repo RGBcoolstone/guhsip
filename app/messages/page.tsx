@@ -1,0 +1,1 @@
+import {Suspense} from 'react';import {AppShell} from '@/components/app-shell';import {MessagesClient} from '@/components/messages-client';export default function MessagesPage(){return <AppShell><Suspense fallback={<div className='loading-screen'>Loading chats…</div>}><MessagesClient/></Suspense></AppShell>}
