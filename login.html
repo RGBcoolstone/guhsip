@@ -76,7 +76,6 @@
     message(error.message || 'GUHSIP could not connect. Refresh and try again.');
     el('go').disabled = true;
     el('gg').disabled = true;
-    message('Connecting to Google…', true);
     return;
   }
 
@@ -180,14 +179,17 @@
 
   el('gg').addEventListener('click', async () => {
     el('gg').disabled = true;
+    message('Connecting to Google…', true);
+    const target = destination();
     try {
       const {error} = await client.auth.signInWithOAuth({
         provider: 'google',
-        options: {redirectTo: here(destination())}
+        options: {redirectTo: here(target)}
       });
       if (error) throw error;
       // OAuth redirects the browser; a successful call intentionally leaves this page.
     } catch (error) {
+      sessionStorage.setItem('next', target);
       message(friendlyError(error));
       el('gg').disabled = false;
     }
