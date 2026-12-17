@@ -3,15 +3,20 @@
 <title>Messages | GUHSIP</title><link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body>
-<main>
-  <div id="inbox"><h2>Messages</h2><div id="list"></div></div>
-  <div id="thread" hidden>
-    <div id="th" class="card who"></div>
-    <div id="msgs" class="msgs"></div>
+<main class="dm-shell">
+  <aside id="inbox" class="dm-inbox">
+    <header class="dm-inbox-head"><div><p class="dm-kicker">YOUR SPACE</p><h1>Chats</h1></div><span class="dm-live">● Private</span></header>
+    <label class="dm-search"><span>⌕</span><input id="chat-search" type="search" placeholder="Search conversations" aria-label="Search conversations"></label>
+    <div id="list" class="dm-list"></div>
+  </aside>
+  <section id="thread" class="dm-thread">
+    <div id="dm-empty" class="dm-empty"><div class="dm-empty-icon">✉</div><h2>Your conversations</h2><p>Choose a chat and pick up where you left off.</p><small>GUHSIP · PRIVATE MESSAGES</small></div>
+    <div id="th" class="dm-header" hidden></div>
+    <div id="msgs" class="msgs" hidden></div>
     <div id="ep" class="epanel" hidden></div>
-    <form id="mf" class="cf"><button type="button" class="emo-btn" id="eb" aria-label="Add emoji">😊</button><input id="mi" maxlength="1000" placeholder="Message..." autocomplete="off" required><button class="btn sm">Send</button></form>
+    <form id="mf" class="dm-compose" hidden><button type="button" class="emo-btn" id="eb" aria-label="Add emoji">😊</button><input id="mi" maxlength="1000" placeholder="Type a message" autocomplete="off" required><button class="dm-send" aria-label="Send message">➤</button></form>
     <p id="mn" class="muted"></p>
-  </div>
+  </section>
 </main>
 <script src="config.js"></script><script src="common.js"></script>
 <script>
@@ -33,17 +38,21 @@ async function inbox() {
   const { data: ps } = await sb.from('profiles').select('id,username,avatar_url,verified').in('id', [...c.keys()]);
   const pm = new Map((ps || []).map(p => [p.id, p]));
   $('list').innerHTML = [...c].map(([id, e]) => {
-    const p = pm.get(id) || {};
-    return `<a class="card nt ${e.unread ? 'unread' : ''}" href="messages.html?u=${esc(p.username)}"><div class="who">${avatar(p.avatar_url, p.username || '?')}
-      <div style="flex:1;min-width:0"><b>@${esc(p.username)}</b>${p.verified ? VB : ''}<div class="meta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${mine(e.m) ? 'You: ' : ''}${esc(e.m.body)}</div></div>
-      <span class="meta">${ago(e.m.created_at)}</span>${e.unread ? `<b class="nb" style="margin-left:8px">${e.unread}</b>` : ''}</div></a>`;
+    const p = pm.get(id) || {}, username = p.username || 'student';
+    return `<a class="dm-contact ${e.unread ? 'unread' : ''} ${u && u.toLowerCase() === username.toLowerCase() ? 'active' : ''}" href="messages.html?u=${encodeURIComponent(username)}">
+      <span class="dm-avatar">${avatar(p.avatar_url, username)}</span>
+      <span class="dm-contact-copy"><b>@${esc(username)}${p.verified ? VB : ''}</b><span>${mine(e.m) ? 'You: ' : ''}${esc(e.m.body)}</span></span>
+      <span class="dm-contact-meta"><time>${ago(e.m.created_at)}</time>${e.unread ? `<i>${e.unread}</i>` : ''}</span>
+    </a>`;
   }).join('');
+  const search = $('chat-search');
+  if (search && !search.dataset.bound) { search.dataset.bound = '1'; search.oninput = () => { const q = search.value.toLowerCase(); document.querySelectorAll('.dm-contact').forEach(row => row.hidden = !row.textContent.toLowerCase().includes(q)); }; }
 }
 
 function head() {
-  $('th').innerHTML = `<a href="messages.html" class="pill">Back</a>${avatar(peer.avatar_url, peer.username)}
-    <div style="flex:1"><a href="profile.html?u=${esc(peer.username)}"><b>@${esc(peer.username)}</b></a>${peer.verified ? VB : ''}</div>
-    <button class="fbtn" id="bk" style="margin-left:0">${blocked ? 'Unblock' : 'Block'}</button><a class="pill" href="report.html?u=${esc(peer.username)}&dm=1">Report</a>`;
+  $('dm-empty').hidden = true; $('th').hidden = false; $('msgs').hidden = false;
+  $('th').innerHTML = `<a href="messages.html" class="dm-back" aria-label="Back to chats">‹</a><a class="dm-peer" href="profile.html?u=${encodeURIComponent(peer.username)}">${avatar(peer.avatar_url, peer.username)}<span><b>@${esc(peer.username)}</b><small>GUHSIP member</small></span></a>
+    <div class="dm-tools"><button class="fbtn" id="bk">${blocked ? 'Unblock' : 'Block'}</button><a class="fbtn" href="report.html?u=${encodeURIComponent(peer.username)}&dm=1">Report</a></div>`;
   $('mf').hidden = blocked;
   $('mn').textContent = blocked ? 'You blocked this person. Unblock to send messages.' : '';
   $('bk').onclick = async () => {
@@ -55,9 +64,10 @@ function head() {
 }
 
 async function openThread() {
-  $('inbox').hidden = true; $('thread').hidden = false;
+  $('thread').classList.add('has-chat'); $('mf').hidden = false;
+  await inbox();
   const { data: p } = await sb.from('profiles').select('id,username,avatar_url,verified').eq('username', u.toLowerCase()).maybeSingle();
-  if (!p || p.id === me) { $('th').innerHTML = '<p class="muted">No one to message here. <a href="messages.html">Back to messages</a></p>'; $('mf').hidden = true; return; }
+  if (!p || p.id === me) { $('dm-empty').hidden = false; $('dm-empty').innerHTML = '<h2>Chat unavailable</h2><p>This account could not be found.</p><a href="messages.html">Back to chats</a>'; $('mf').hidden = true; return; }
   peer = p; pid = p.id;
   const b = await sb.from('blocks').select('blocked_id').eq('blocker_id', me).eq('blocked_id', pid).maybeSingle();
   blocked = !!b.data; head();
@@ -80,10 +90,12 @@ async function load(first) {
 
 $('mf').onsubmit = async e => {
   e.preventDefault();
-  const t = $('mi').value.trim(); if (!t) return;
+  const t = $('mi').value.trim(); if (!t || blocked) return;
+  const send = $('mf').querySelector('.dm-send'); send.disabled = true;
   const r = await sb.from('messages').insert({ recipient_id: pid, body: t });
+  send.disabled = false;
   if (r.error) return alert(offline(r.error) ? OFFLINE : /slow down/i.test(r.error.message) ? 'Slow down a little, then try again.' : "Couldn't send that message. You may not be able to message this person.");
-  $('mi').value = ''; load(false);
+  $('mi').value = ''; await load(false); $('mi').focus();
 };
 
 $('ep').innerHTML = EMO.map(e => `<button type="button">${e}</button>`).join('');

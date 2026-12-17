@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
   const title = p ? `@${p.username} on GUHSIP` : "GUHSIP: What's the sip?";
   const desc = p ? (p.body || 'Shared a sip').slice(0, 200) : 'Gist, reviews and good vibes.';
   const img = p && p.image_url ? p.image_url : `${origin}/icon-512.png`;
-  const dest = `${origin}/post.html?id=${encodeURIComponent(id)}`;
+  const dest = `${origin}/post?id=${encodeURIComponent(id)}`;
   const card = p && p.image_url ? 'summary_large_image' : 'summary';
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
