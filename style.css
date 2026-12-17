@@ -380,3 +380,68 @@ input:not([type=checkbox]):not([type=file]):hover,textarea:hover{border-color:#4
 .christmas-edition .hero-scroll span{background:var(--xmas-gold)}
 @media(max-width:760px){.christmas-lights{height:70px;padding:0 1%}.christmas-lights span{margin:0 1.8%}.christmas-edition .landing-nav{padding-top:18px}.christmas-edition .landing-hero{padding-top:100px}.christmas-edition .landing-hero h1{font-size:clamp(70px,16vw,104px)}.christmas-edition .hero-art{height:390px}.christmas-edition .hero-stamp{font-size:68px}}
 @media(prefers-reduced-motion:reduce){.christmas-lights span:after{animation:none}}
+
+/* Main GUHSIP product screens — festive, tactile, unmistakably social */
+body.holiday-app{--bg:#081713;--surface:#10271f;--line:rgba(238,211,156,.17);--ink:#fff3df;--muted:#b4c4b9;--sip:#d9ed9a;background:radial-gradient(900px 480px at 54% -15%,rgba(22,103,71,.32),transparent 72%),radial-gradient(700px 420px at 100% 50%,rgba(133,49,68,.10),transparent 70%),#081713;color:var(--ink)}
+body.holiday-app main{max-width:820px;padding:30px clamp(14px,3vw,30px) 60px}
+body.holiday-app h1,body.holiday-app h2,body.holiday-app h3{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.035em}
+body.holiday-app h2{font-size:clamp(25px,3vw,34px);color:#fff2dc;margin-bottom:18px}
+body.holiday-app a{color:#e7cf91}
+body.holiday-app .side{background:linear-gradient(180deg,#0b211a,#081711);border-right:1px solid rgba(231,207,145,.2);box-shadow:12px 0 40px rgba(0,0,0,.14)}
+body.holiday-app .brand{padding:8px 10px 18px;border-bottom:1px solid rgba(231,207,145,.14)}
+body.holiday-app .brand .mini,body.holiday-app .tl img{filter:drop-shadow(0 0 15px rgba(217,237,154,.22))}
+body.holiday-app .word{font-family:Georgia,'Times New Roman',serif;font-style:normal;letter-spacing:-.06em;font-size:26px}
+body.holiday-app .word b{color:#e7cf91}
+body.holiday-app .side nav{gap:7px}
+body.holiday-app .side nav a{border:1px solid transparent;border-radius:16px;padding:13px 14px;color:#d6e0d7}
+body.holiday-app .side nav a:hover{background:rgba(217,237,154,.07);border-color:rgba(217,237,154,.14);transform:translateX(2px)}
+body.holiday-app .side nav a.on{background:linear-gradient(100deg,rgba(217,237,154,.15),rgba(217,237,154,.035));border-color:rgba(217,237,154,.22);color:#e8f5b9;box-shadow:inset 3px 0 #d9ed9a}
+body.holiday-app .side nav svg{color:#e7cf91}
+body.holiday-app .top{background:#0a1b15;border-bottom-color:rgba(231,207,145,.15)}
+body.holiday-app .card{background:linear-gradient(145deg,rgba(19,48,37,.96),rgba(12,34,27,.98));border:1px solid rgba(231,207,145,.16);border-radius:24px;padding:20px;box-shadow:0 15px 38px rgba(0,0,0,.16);transition:transform .2s,border-color .2s,box-shadow .2s}
+body.holiday-app .card:hover{border-color:rgba(231,207,145,.28);box-shadow:0 18px 42px rgba(0,0,0,.22)}
+body.holiday-app input:not([type=checkbox]):not([type=file]),body.holiday-app textarea,body.holiday-app select{background:#091b15;color:#fff3df;border:1px solid rgba(231,207,145,.2);border-radius:16px}
+body.holiday-app input::placeholder,body.holiday-app textarea::placeholder{color:#91a69a}
+body.holiday-app input:focus,body.holiday-app textarea:focus,body.holiday-app select:focus{outline:2px solid rgba(217,237,154,.65);border-color:#d9ed9a}
+body.holiday-app .btn{background:linear-gradient(120deg,#e9d39a,#c9a45d);color:#18251c;border-radius:999px;padding:11px 22px;box-shadow:0 8px 24px rgba(201,164,93,.12)}
+body.holiday-app .btn:hover{box-shadow:0 10px 28px rgba(201,164,93,.26);transform:translateY(-1px)}
+body.holiday-app .ghost,body.holiday-app .pill,body.holiday-app .acts button,body.holiday-app .tabs button{border-color:rgba(231,207,145,.2);border-radius:999px;color:#d9e2d9;background:rgba(255,255,255,.025)}
+body.holiday-app .ghost:hover,body.holiday-app .pill:hover,body.holiday-app .acts button:hover{border-color:#d9ed9a;color:#e8f5b9;background:rgba(217,237,154,.07)}
+body.holiday-app .pill.on,body.holiday-app .tabs button.on{background:#d9ed9a;color:#183329;border-color:#d9ed9a}
+body.holiday-app .who{gap:13px}
+body.holiday-app .av{background:linear-gradient(145deg,#e9d39a,#a8d7c5);color:#173329;box-shadow:0 0 0 3px rgba(231,207,145,.1)}
+body.holiday-app .meta,body.holiday-app .muted{color:#aebfb3}
+body.holiday-app .tag2,body.holiday-app .kind{background:rgba(217,237,154,.13);color:#e8f5b9;border:1px solid rgba(217,237,154,.3)}
+body.holiday-app .pic{border-radius:20px;border:1px solid rgba(231,207,145,.15);max-height:620px;object-fit:cover}
+body.holiday-app .sur.on{background:rgba(217,237,154,.15);color:#e8f5b9;border-color:#d9ed9a;box-shadow:0 0 18px rgba(217,237,154,.13)}
+body.holiday-app .tabs{gap:10px}
+body.holiday-app .tabs button{padding:11px 16px}
+body.holiday-app .filters{gap:10px}
+body.holiday-app .fbtn{border-color:rgba(231,207,145,.3);color:#e7cf91;border-radius:999px}
+body.holiday-app .msgs{gap:10px;padding:12px 4px}
+body.holiday-app .bub{background:linear-gradient(145deg,#173b2e,#102a21);border:1px solid rgba(231,207,145,.15);border-radius:20px 20px 20px 5px;color:#fff3df;padding:12px 15px;max-width:min(82%,560px)}
+body.holiday-app .bub.me{background:linear-gradient(135deg,#e1c987,#b6c982);border-color:rgba(255,255,255,.25);color:#1a2b20;border-radius:20px 20px 5px 20px;margin-left:auto}
+body.holiday-app .bub.me .meta{color:#435345}
+body.holiday-app .cf input{border-radius:999px}
+body.holiday-app .cf .btn{min-width:88px}
+body.holiday-app .nt{border-radius:20px;color:#fff3df}
+body.holiday-app .nt.unread{background:rgba(217,237,154,.09);border-color:rgba(217,237,154,.4)}
+body.holiday-app .nb{background:#e7cf91;color:#263326}
+body.holiday-app .up{border-color:rgba(231,207,145,.35);box-shadow:0 0 25px rgba(231,207,145,.08)}
+body.holiday-app .code{color:#e7cf91}
+body.holiday-app .rules h3{color:#d9ed9a}
+body.holiday-app .offbar{background:#4a2530;color:#ffe0cb}
+.app-lights{position:fixed;height:52px;z-index:12;opacity:.95;overflow:visible}
+.app-lights:before{top:-29px;height:52px;border-bottom-color:rgba(211,205,167,.62)}
+.app-lights span{height:25px;margin:0 2.3%}
+.app-lights span:after{width:9px;height:13px;left:-5px;bottom:-8px}
+@media(max-width:800px){
+ body.holiday-app main{padding:18px 12px 35px}
+ body.holiday-app .side{background:rgba(8,23,17,.97);border-top:1px solid rgba(231,207,145,.22);box-shadow:0 -10px 35px rgba(0,0,0,.3)}
+ body.holiday-app .side nav a{border-radius:15px;padding:9px 12px}
+ body.holiday-app .side nav a.on{box-shadow:inset 0 2px #d9ed9a}
+ body.holiday-app .card{padding:15px;border-radius:20px}
+ body.holiday-app .app-lights{height:38px}
+ body.holiday-app .app-lights span{margin:0 2.5%}
+}
+@media(prefers-reduced-motion:reduce){body.holiday-app *,body.holiday-app *:before,body.holiday-app *:after{transition:none!important}.app-lights span:after{animation:none!important}}
