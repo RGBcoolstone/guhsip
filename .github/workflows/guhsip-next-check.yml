@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - migration/nextjs-foundation-v2
+      - migration/guhsip-nextjs-typescript
     paths:
       - "next-app/**"
       - ".github/workflows/guhsip-next-check.yml"
