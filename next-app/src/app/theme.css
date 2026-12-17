@@ -1,0 +1,17 @@
+:root{--bg:#050505;--surface:#0d110d;--line:rgba(163,255,18,.16);--ink:#f5f7f2;--muted:#9aa394;--cyan:#a3ff12;--lime:#a3ff12;--violet:#a3ff12;color-scheme:dark}
+body{background:radial-gradient(900px 480px at 55% -18%,rgba(163,255,18,.12),transparent 72%),radial-gradient(700px 420px at 100% 55%,rgba(163,255,18,.055),transparent 70%),#050505}
+h1 span,.eyebrow,.g-eyebrow{color:#a3ff12!important}
+.pill{background:#a3ff12;color:#050505;box-shadow:0 0 28px #a3ff121c}
+.preview{border-color:#a3ff1240;background:linear-gradient(145deg,#111811,#080b08);box-shadow:0 35px 90px #0008,0 0 70px #a3ff1214}
+.tags span{color:#a3ff12;background:#a3ff1214}
+.g-feed-shell,.g-profile-shell{color:var(--ink)}
+.g-feed-header h1 span,.g-post-author a,.g-app-nav a.active,.g-app-nav a:hover{color:#a3ff12}
+.g-live i{background:#a3ff12;box-shadow:0 0 14px #a3ff12}
+.g-feed-tabs button.active,.g-publish,.g-follow,.g-profile-actions button,.g-profile-actions a{background:#a3ff12;color:#050505}
+.g-composer,.g-post,.g-rail-card,.g-upsip,.g-profile-card,.g-profile-sip{background:linear-gradient(145deg,#111711,#090c09);border-color:#a3ff122b}
+.g-spark,.g-verified{background:#a3ff121b;color:#a3ff12}
+.g-post-kind,.g-type-row button.chosen{color:#a3ff12;border-color:#a3ff12}
+.g-composer textarea,.g-feed-tabs select,.g-feed-tabs button{background:#080b08;border-color:#a3ff1228}
+.g-profile-name h1,.g-profile-stats b{color:#a3ff12}
+.g-profile-avatar{background:#a3ff121b;color:#a3ff12}
+@media(prefers-reduced-motion:no-preference){.pill,.g-publish,.g-feed-tabs button{transition:transform .18s ease,box-shadow .18s ease}.pill:hover,.g-publish:hover{transform:translateY(-2px);box-shadow:0 0 26px #a3ff1244}}
