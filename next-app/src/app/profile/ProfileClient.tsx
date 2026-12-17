@@ -26,6 +26,7 @@ export default function ProfileClient() {
   const [photo,setPhoto]=useState<File|null>(null);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
+  const [recoveryCode,setRecoveryCode]=useState("");
 
   useEffect(()=>{let alive=true;(async()=>{
     const {data:{user}}=await supabase.auth.getUser(); if(!alive)return;
@@ -63,6 +64,22 @@ export default function ProfileClient() {
     }catch(e){setMessage(e instanceof Error?e.message:"Couldn't update your profile.");}
     finally{setBusy(false);}
   }
+  async function makeRecovery(){
+    if(!window.confirm("This replaces your previous recovery code. Continue?"))return;
+    const alphabet="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    const code=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>alphabet[b%alphabet.length]).join("");
+    const {error}=await supabase.rpc("set_recovery",{code});
+    if(error){setMessage("Could not create a recovery code. Please try again.");return;}
+    setRecoveryCode(code.match(/.{4}/g)?.join("-")??code);
+    setMessage("Save this recovery code now. It is only shown once.");
+  }
+  async function deleteAccount(){
+    if(window.prompt("This permanently deletes your account, posts, comments and messages. Type DELETE to confirm.")!=="DELETE")return;
+    setBusy(true);
+    const {error}=await supabase.rpc("delete_my_account");
+    if(error){setMessage("Could not delete your account. Please try again.");setBusy(false);return;}
+    await supabase.auth.signOut();window.location.replace("/");
+  }
   async function follow(){
     if(!profile)return;setIsFollowing(v=>!v);
     const result=isFollowing?await supabase.from("follows").delete().match({follower_id:me,following_id:profile.id}):await supabase.from("follows").insert({following_id:profile.id});
@@ -78,7 +95,7 @@ export default function ProfileClient() {
       <div className="g-profile-stats"><span><b>{sips.length}</b> recent sips</span><span><b>{followers}</b> Guhsippers</span><span><b>{following}</b> following</span></div>
       <p className="g-profile-bio">{profile.bio|| (own?"Add a bio so people know your vibe.":"No bio yet.")}</p>
       {!!profile.links?.length&&<div className="g-profile-links">{profile.links.filter(safeLink).map(link=><a key={link} href={link} target="_blank" rel="noopener noreferrer nofollow">{link.replace(/^https?:\/\/(www\.)?/i,"").slice(0,42)} ↗</a>)}</div>}
-      {editing&&own&&<form className="g-profile-editor" onSubmit={save}><label>Profile photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setPhoto(e.target.files?.[0]||null)}/></label><label>Bio<textarea maxLength={200} value={bio} onChange={e=>setBio(e.target.value)} placeholder="Tell people a little about yourself."/></label>{links.map((link,i)=><label key={i}>Link {i+1}<input value={link} onChange={e=>setLinks(old=>old.map((v,j)=>j===i?e.target.value:v))} placeholder="https://…"/></label>)}<button disabled={busy}>{busy?"Saving…":"Save profile"}</button></form>}
+      {editing&&own&&<form className="g-profile-editor" onSubmit={save}><label>Profile photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setPhoto(e.target.files?.[0]||null)}/></label><label>Bio<textarea maxLength={200} value={bio} onChange={e=>setBio(e.target.value)} placeholder="Tell people a little about yourself."/></label>{links.map((link,i)=><label key={i}>Link {i+1}<input value={link} onChange={e=>setLinks(old=>old.map((v,j)=>j===i?e.target.value:v))} placeholder="https://…"/></label>)}<button disabled={busy}>{busy?"Saving…":"Save profile"}</button><div className="g-profile-account-tools"><h3>Recovery code</h3><p>This code lets you reset your password without email. A new code replaces the old one.</p><button type="button" onClick={()=>void makeRecovery()}>Make a new recovery code</button>{recoveryCode&&<div className="g-recovery-code">{recoveryCode}<button type="button" onClick={()=>{void navigator.clipboard.writeText(recoveryCode);setMessage("Recovery code copied.");}}>Copy</button></div>}<h3>Delete account</h3><p>Permanently removes your account, posts, comments and messages. This cannot be undone.</p><button className="g-danger" type="button" disabled={busy} onClick={()=>void deleteAccount()}>Delete my account</button></div></form>}
     </section>
     <div className="g-profile-feed-heading"><h2>Recent sips</h2><span>{sips.length} shown</span></div>
     {sips.length===0?<div className="g-profile-empty">No sips here yet.</div>:sips.map(s=><article className="g-profile-sip" key={s.id}><small>{s.community_id} · {ago(s.created_at)}</small>{s.body&&<p>{s.body}</p>}{s.image_url&&<img src={s.image_url} alt="Post attachment"/>}<div><span>🍵 {s.surprises.length} teas</span><span>💬 {s.comments[0]?.count||0} comments</span><span>{s.view_count||0} views</span></div></article>)}
