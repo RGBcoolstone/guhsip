@@ -67,11 +67,15 @@ $('pf').onsubmit = async e => {
   e.preventDefault();
   const body = $('body').value.trim(), f = $('file').files[0];
   if (!body && !f) return;
+  if (f && !/^image\\/(jpeg|png|webp)$/i.test(f.type)) return alert('Choose a JPEG, PNG or WebP image.');
   if (f && f.size > 10 * 1024 * 1024) return alert('Images must be under 10 MB.');
   $('pb').disabled = true; let image_url = null;
   if (f) {
+    let image;
+    try { image = await squash(f); }
+    catch (err) { $('pb').disabled = false; return alert(err.message || "Couldn't process that image."); }
     const path = `${me}/${Date.now()}.jpg`;
-    const up = await sb.storage.from('post-images').upload(path, await squash(f), { contentType: 'image/jpeg' });
+    const up = await sb.storage.from('post-images').upload(path, image, { contentType: 'image/jpeg' });
     if (up.error) { $('pb').disabled = false; return alert(friendly(up.error, "Couldn't upload that image. Try a smaller one.")); }
     image_url = sb.storage.from('post-images').getPublicUrl(path).data.publicUrl;
   }
