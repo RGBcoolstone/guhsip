@@ -71,7 +71,7 @@ $('pf').onsubmit = async e => {
   e.preventDefault();
   const body = $('body').value.trim(), f = $('file').files[0];
   if (!body && !f) return;
-  if (f && !/^image\\/(jpeg|png|webp)$/i.test(f.type)) return alert('Choose a JPEG, PNG or WebP image.');
+  if (f && !/^image\/(jpeg|png|webp)$/i.test(f.type)) return alert('Choose a JPEG, PNG or WebP image.');
   if (f && f.size > 10 * 1024 * 1024) return alert('Images must be under 10 MB.');
   $('pb').disabled = true; let image_url = null;
   if (f) {
