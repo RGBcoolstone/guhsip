@@ -33,7 +33,7 @@ export default function LoginPage() {
         const loginEmail = normalized.includes("@") ? normalized : normalized + "@guhsip.app";
         const { error } = await supabase.auth.signInWithPassword({ email: loginEmail, password });
         if (error) throw error;
-        router.replace("/");
+        router.replace("/feed");
         router.refresh();
         return;
       }
@@ -66,7 +66,7 @@ export default function LoginPage() {
       if (error) throw error;
 
       if (data.session) {
-        router.replace("/");
+        router.replace("/feed");
         router.refresh();
       } else {
         setMessage("Almost done. Check your email and verify your account before logging in.");
