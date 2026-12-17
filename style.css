@@ -647,3 +647,28 @@ body.auth-page .card{width:100%}
 #thread #mf{display:flex;align-items:center;gap:8px}
 #thread #mf input{background:rgba(16,37,28,.95)}
 @media(max-width:600px){#thread #th{gap:8px}#thread #th .pill{padding:7px 10px;font-size:12px}#thread .msgs{min-height:220px;padding:10px}}
+
+
+/* GUHSIP activity centre */
+.notifications-page{max-width:920px!important}
+.notification-heading{align-items:center}
+.notification-heading .eyebrow{color:#d8c68d;font-size:10px;font-weight:800;letter-spacing:.18em;margin:0 0 9px}
+.notification-heading h1{font:700 clamp(32px,5vw,46px)/1.05 Georgia,serif;letter-spacing:-.05em;margin:0}
+.notification-heading p{color:var(--muted);font-size:13px;margin:8px 0 0}
+.notification-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 16px}
+.notification-filters{display:flex;gap:7px;padding:5px;border:1px solid var(--line);background:rgba(0,0,0,.16);border-radius:999px}
+.notification-filters button{border:0;background:transparent;color:var(--muted);padding:9px 14px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer}
+.notification-filters button.on{background:rgba(197,243,107,.14);color:#eaffc6;box-shadow:inset 0 0 0 1px rgba(197,243,107,.25)}
+.notification-filters button span{margin-left:5px;color:#c5f36b}
+.notification-list{display:grid;gap:10px}
+.notification-item{display:flex;align-items:center;gap:12px;padding:16px!important;margin:0!important}
+.notification-item.unread{border-color:rgba(197,243,107,.4);background:linear-gradient(110deg,rgba(197,243,107,.09),rgba(16,37,28,.96))}
+.notification-main{display:flex;align-items:center;gap:12px;min-width:0;flex:1;text-decoration:none;color:inherit}
+.notification-symbol{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:12px;background:rgba(197,243,107,.1)}
+.notification-main .av{width:42px;height:42px;flex:none}
+.notification-copy{display:grid;gap:5px;min-width:0;font-size:13px}
+.notification-copy small{font-size:11px;color:var(--muted)}
+.notification-snippet{font-size:12px;color:#d1ddcf;margin:0;overflow-wrap:anywhere}
+.notification-read,.read-state{flex:none;border:1px solid var(--line);border-radius:999px;padding:7px 10px;background:transparent;color:#c5f36b;font-size:10px;font-weight:800;cursor:pointer}
+.read-state{color:var(--muted);cursor:default}
+@media(max-width:560px){.notification-toolbar{align-items:flex-start;flex-direction:column}.notification-item{align-items:flex-start;flex-wrap:wrap}.notification-read,.read-state{margin-left:82px}.notification-main{gap:9px}.notification-symbol{width:30px;height:30px}.notification-main .av{width:38px;height:38px}}
