@@ -870,3 +870,49 @@ body{background:#0b0e0b}
 button,.pill,.btn{transition:background-color .16s,border-color .16s,color .16s,transform .16s}
 button:hover,.pill:hover{transform:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+/* GUHSIP brand palette reset: pure black + electric green */
+:root{
+  --sip:#a3ff12;--bg:#050505;--surface:#101410;--line:#263323;--muted:#9aa596;
+  --neon-lime:#a3ff12;--neon-cyan:#a3ff12;--neon-violet:#a3ff12;--neon-pink:#a3ff12;
+  --neon-line:rgba(163,255,18,.18);--neon-glow:0 0 24px rgba(163,255,18,.07);
+}
+body,body:not(.landing-page):not(.auth-page){
+  color:#f5f8f1!important;
+  background-color:#050505!important;
+  background-image:radial-gradient(ellipse at 50% -12%,rgba(163,255,18,.10),transparent 48%),linear-gradient(180deg,#070907,#050505 68%,#080b07)!important;
+}
+.side,.top,.dm-inbox,.dm-thread,.dm-header,.dm-compose,#mn,#ep{background-color:#080b08!important;border-color:rgba(163,255,18,.16)!important}
+.card,.composer-card,.rail-card,.settings-card,.notification-item,.onboard-card,.feed-stream>.card,.feed-column>.card,#feed>.card,#ad>.card{
+  background:linear-gradient(145deg,#111611,#090c09)!important;
+  border-color:rgba(163,255,18,.16)!important;box-shadow:0 10px 30px rgba(0,0,0,.25)!important;
+}
+a,.eyebrow,.rail-kicker,.setting-icon,.setting-arrow,.pl{color:#a3ff12}
+.btn,.dm-send,.dm-contact-meta i,.tabs button.on,.pill.on,.sur.on{
+  color:#080b05!important;background:#a3ff12!important;border-color:#a3ff12!important;
+  box-shadow:0 0 16px rgba(163,255,18,.13)!important;
+}
+.btn:hover,.dm-send:hover{background:#b6ff45!important}
+input:not([type=checkbox]):not([type=file]),textarea,select,.dm-search,.dm-compose input{
+  color:#f5f8f1!important;background:#090c09!important;border-color:#303b2b!important;
+}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{
+  outline-color:#a3ff12!important;
+}
+.tabs button,.filters button,.notification-filters button,.search-topics button,.pill,.fbtn{
+  border-color:rgba(163,255,18,.22)!important;
+}
+.tabs button.on,.filters button.on,.notification-filters button.on,.search-topics button.active{
+  color:#a3ff12!important;background:rgba(163,255,18,.11)!important;border-color:#a3ff12!important;
+}
+.dm-live{color:#a3ff12!important;background:rgba(163,255,18,.1)!important}
+.dm-contact:hover,.dm-contact.active{background:rgba(163,255,18,.075)!important}
+.dm-avatar .av,.dm-empty-icon{background:#182313!important;color:#c5ff75!important}
+.dm-thread,.msgs{background-color:#080b08!important;background-image:radial-gradient(rgba(163,255,18,.035) .7px,transparent .7px)!important}
+.bub{background:#171d16!important;border:1px solid rgba(163,255,18,.10)!important;color:#f1f6ec!important}
+.bub.me{background:#20321a!important;border-color:rgba(163,255,18,.24)!important}
+.bub .meta,.muted,.notification-snippet,.search-hint{color:#a1aa9b!important}
+.feed-live,.stars,.kind,.tag2{color:#a3ff12!important}
+::selection{background:rgba(163,255,18,.28)!important;color:#fff!important}
+.landing-page{--sip:#a3ff12}
