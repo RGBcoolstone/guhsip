@@ -31,9 +31,9 @@ const safe = u => /^https?:\/\/\S+$/i.test(u);
 function show() {
   const links = (prof.links || []).filter(safe).map(l => `<a class="pill" href="${esc(l)}" target="_blank" rel="noopener noreferrer nofollow">${esc(l.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 30))}</a>`).join('');
   $('head').innerHTML = `<div class="who">${avatar(prof.avatar_url, prof.username, 'av big')}
-    <div style="flex:1"><h2 style="margin:0">@${esc(prof.username)}${prof.verified ? VB : ''}</h2><div class="meta">${n} sip${n === 1 ? '' : 's'}, ${gc} Guhsipper${gc === 1 ? '' : 's'}, ${fc} following, joined ${new Date(prof.created_at).toLocaleDateString()}</div></div>
+    <div style="flex:1"><h2 style="margin:0">@${esc(prof.username)}${prof.verified ? VB : ''}</h2><div class="profile-stats"><span><b>${n}</b> sips</span><span><b>${gc}</b> Guhsippers</span><span><b>${fc}</b> following</span><span>Joined ${new Date(prof.created_at).toLocaleDateString()}</span></div></div>
     ${pid === me ? '<button id="eb" class="ghost">Edit profile</button>' : followBtn(pid) + `<a class="pill" style="margin-left:8px" href="messages.html?u=${esc(prof.username)}">Message</a><a class="pill" style="margin-left:8px" href="report.html?u=${esc(prof.username)}">Report</a><button class="pill" style="margin-left:8px" data-blk="${pid}">${BLOCKED.has(pid) ? 'Unblock' : 'Block'}</button>`}</div>
-    ${prof.bio ? `<p>${esc(prof.bio)}</p>` : pid === me ? '<p class="muted">Add a bio so people know your vibe.</p>' : ''}
+    ${prof.bio ? `<p class="profile-bio">${esc(prof.bio)}</p>` : pid === me ? '<p class="muted profile-bio">Add a bio so people know your vibe.</p>' : ''}
     <div class="acts">${links}</div>`;
   if ($('eb')) $('eb').onclick = () => {
     $('bio').value = prof.bio || '';
