@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { useSupabase } from "@/lib/supabase/use-supabase";
 
 type Profile = { username: string; avatar_url: string | null; verified: boolean };
@@ -78,8 +79,8 @@ export default function FeedClient() {
       supabase.from("blocks").select("blocked_id").eq("blocker_id", uid),
       supabase.from("profiles").select("username").eq("id", uid).maybeSingle(),
     ]);
-    setFollowing((f.data ?? []).map((row) => row.following_id));
-    setBlocked((b.data ?? []).map((row) => row.blocked_id));
+    setFollowing((f.data ?? []).map((row: { following_id: string }) => row.following_id));
+    setBlocked((b.data ?? []).map((row: { blocked_id: string }) => row.blocked_id));
     setUsername(p.data?.username ?? "Guhsipper");
   }, [supabase]);
 
@@ -123,13 +124,13 @@ export default function FeedClient() {
       ]);
       if (!alive) return;
       setUpsips((u.data ?? []) as Upsip[]);
-      const followed = (f.data ?? []).map((r) => r.following_id);
-      const hidden = (b.data ?? []).map((r) => r.blocked_id);
+      const followed = (f.data ?? []).map((r: { following_id: string }) => r.following_id);
+      const hidden = (b.data ?? []).map((r: { blocked_id: string }) => r.blocked_id);
       setFollowing(followed); setBlocked(hidden);
 
     };
     void init();
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
       if (!session) window.location.replace("/login?next=%2Ffeed");
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
