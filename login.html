@@ -73,7 +73,7 @@ $('f').onsubmit = async e => {
   const free = await sb.rpc('username_free', { u: v });
   if (free.error) return msg(friendly(free.error, 'Something went wrong. Please try again in a moment.'));
   if (!free.data) return msg('That username is taken or reserved.');
-  const r = await sb.auth.signUp({ email: $('em').value.trim().toLowerCase(), password: p, options: { data: { username: v }, emailRedirectTo: here('feed.html') } });
+  const r = await sb.auth.signUp({ email: $('em').value.trim().toLowerCase(), password: p, options: { data: { username: v }, emailRedirectTo: here('onboarding.html') } });
   if (r.error) return msg(authMsg(r.error));
   if (r.data.user && r.data.user.identities && !r.data.user.identities.length) return msg('That email already has an account. Try logging in.');
   if (r.data.session) {
