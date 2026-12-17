@@ -1,1 +1,40 @@
-{ "rewrites": [{ "source": "/s/:id", "destination": "/api/s?id=:id" }] }
+{
+  "rewrites": [
+    {
+      "source": "/s/:id",
+      "destination": "/api/s?id=:id"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/profile",
+      "destination": "/profile.html"
+    },
+    {
+      "source": "/settings",
+      "destination": "/settings.html"
+    },
+    {
+      "source": "/feed",
+      "destination": "/feed.html"
+    },
+    {
+      "source": "/messages",
+      "destination": "/messages.html"
+    },
+    {
+      "source": "/notifications",
+      "destination": "/notifications.html"
+    },
+    {
+      "source": "/search",
+      "destination": "/search.html"
+    }
+  ]
+}
