@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-type Mode = "login" | "signup" | "email-reset" | "recovery";
+type Mode = "login" | "signup" | "email-reset" | "recovery-reset" | "recovery-save";
 const fieldStyle: CSSProperties = { display:"block", width:"100%", marginTop:7, padding:"13px 14px", borderRadius:10, border:"1px solid var(--line)", background:"#090d09", color:"var(--ink)" };
 
 export default function LoginPage() {
@@ -60,7 +60,7 @@ export default function LoginPage() {
           const bytes=crypto.getRandomValues(new Uint8Array(16));const alphabet="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
           const code=Array.from(bytes,b=>alphabet[b%alphabet.length]).join("");
           const {error:codeError}=await sb.rpc("set_recovery",{code});
-          if(!codeError){setRecoveryCode(code.match(/.{4}/g)?.join("-")??code);go("recovery");return;}
+          if(!codeError){setRecoveryCode(code.match(/.{4}/g)?.join("-")??code);go("recovery-reset");return;}
           showMessage("Account created, but GUHSIP couldn't create your recovery code. Keep your password safe and continue.",true);
           router.replace("/onboarding");router.refresh();return;
         }
@@ -93,9 +93,9 @@ export default function LoginPage() {
     catch(error){showMessage(error instanceof Error?error.message:"Google sign-in could not start.");setBusy(false);}
   }
 
-  if(mode==="recovery")return <main className="shell" style={{maxWidth:520,paddingTop:72,paddingBottom:80}}><a className="brand" href="/">GUHSI<span>P</span></a><section className="preview" style={{marginTop:28,transform:"none"}}><p className="eyebrow">SAVE THIS BEFORE YOU CONTINUE</p><h1 style={{fontSize:42,marginTop:12}}>Your recovery code.</h1><p className="lede">This code is shown once. Save it somewhere private. It lets you reset your password without email.</p><div className="g-recovery-code">{recoveryCode}</div><button className="pill" type="button" onClick={()=>{void navigator.clipboard.writeText(recoveryCode);showMessage("Recovery code copied.",true);}}>Copy code</button><button className="pill" type="button" style={{marginLeft:8}} onClick={()=>{router.replace("/onboarding");router.refresh();}}>I saved it — continue</button><p role="status">{message}</p></section></main>;
+  if(mode==="recovery-save")return <main className="shell" style={{maxWidth:520,paddingTop:72,paddingBottom:80}}><a className="brand" href="/">GUHSI<span>P</span></a><section className="preview" style={{marginTop:28,transform:"none"}}><p className="eyebrow">SAVE THIS BEFORE YOU CONTINUE</p><h1 style={{fontSize:42,marginTop:12}}>Your recovery code.</h1><p className="lede">This code is shown once. Save it somewhere private. It lets you reset your password without email.</p><div className="g-recovery-code">{recoveryCode}</div><button className="pill" type="button" onClick={()=>{void navigator.clipboard.writeText(recoveryCode);showMessage("Recovery code copied.",true);}}>Copy code</button><button className="pill" type="button" style={{marginLeft:8}} onClick={()=>{router.replace("/onboarding");router.refresh();}}>I saved it — continue</button><p role="status">{message}</p></section></main>;
 
-  const title=mode==="signup"?"Join the circle.":mode==="email-reset"?"Reset your password.":mode==="recovery"?"Save your recovery code.":"Welcome back.";
+  const title=mode==="signup"?"Join the circle.":mode==="email-reset"?"Reset your password.":mode==="recovery-reset"?"Reset with recovery code.":"Welcome back.";
   return <main className="shell" style={{maxWidth:520,paddingTop:72,paddingBottom:80}}>
     <a className="brand" href="/">GUHSI<span>P</span></a>
     <section className="preview" style={{marginTop:28,transform:"none"}}>
@@ -119,7 +119,7 @@ export default function LoginPage() {
       </form>
       <p role="status" aria-live="polite" style={{color:success?"#a3ff12":message?"#ff9b9b":"var(--muted)",minHeight:24,fontSize:13}}>{message}</p>
       {mode==="login"&&<><div style={{textAlign:"center",color:"var(--muted)",padding:"16px 0"}}>or</div><button className="pill" disabled={busy} type="button" onClick={googleSignIn}>Continue with Google</button><p style={{fontSize:12,color:"var(--muted)",marginTop:14}}>By continuing, you confirm you are 18 or older and accept the community rules.</p><p style={{fontSize:13,color:"var(--muted)"}}>Forgot your password? <button className="g-inline-link" type="button" onClick={()=>go("recovery")}>Use recovery code</button> or <button className="g-inline-link" type="button" onClick={()=>go("email-reset")}>email me a reset link</button>.</p></>}
-      {(mode==="email-reset"||mode==="recovery")&&<button className="g-inline-link" type="button" onClick={()=>go("login")}>Back to login</button>}
+      {(mode==="email-reset"||mode==="recovery-reset")&&<button className="g-inline-link" type="button" onClick={()=>go("login")}>Back to login</button>}
     </section>
   </main>;
 }
