@@ -48,3 +48,6 @@ h1 span { color:var(--cyan); }
   .preview { transform:none; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+
+button.pill { border: 0; cursor: pointer; font: inherit; }
+button.pill:disabled { opacity: .6; cursor: wait; }
