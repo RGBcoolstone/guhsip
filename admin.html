@@ -49,7 +49,7 @@ async function refresh() {
 
 guard().then(async id => {
   if (!id) return;
-  const { data } = await sb.from('admins').select('user_id').maybeSingle();
+  const { data } = await sb.from('admins').select('user_id').eq('user_id', id).maybeSingle();
   if (!data) return $('gate').textContent = 'This page is for admins only.';
   $('gate').hidden = false; $('gate').remove(); $('ad').hidden = false; refresh();
 });
