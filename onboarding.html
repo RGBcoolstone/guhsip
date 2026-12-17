@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081711">
+<title>Make GUHSIP yours | GUHSIP</title><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body>
+<div class="onboard-wrap"><section class="card onboard-card">
+  <a class="brand" href="feed.html" style="display:inline-flex;margin-bottom:18px"><img src="logo.png" alt="" width="38" height="38"><strong style="font:700 25px Georgia,serif;color:var(--ink)">GUHSIP</strong></a>
+  <p class="eyebrow" style="color:#d9c58d;font-size:10px;font-weight:800;letter-spacing:.18em">YOUR PEOPLE. YOUR STORIES. YOUR SPACE.</p>
+  <h1 style="font:700 clamp(28px,5vw,40px)/1.1 Georgia,serif;margin:8px 0">Let's make this yours.</h1>
+  <p class="muted">Set up your profile and tell GUHSIP what you're into. You can change these details later.</p>
+  <div class="onboard-steps"><div class="onboard-step active">01 · Profile</div><div class="onboard-step active">02 · Interests</div><div class="onboard-step">03 · Done</div></div>
+  <form id="setup">
+    <label class="muted" for="bio">A little about you <span>(optional)</span></label>
+    <textarea id="bio" maxlength="200" placeholder="Your vibe in 200 characters..."></textarea>
+    <h2 style="font:700 19px Georgia,serif;margin:18px 0 4px">What are you into?</h2>
+    <p class="muted">Pick a few topics to help personalise your experience.</p>
+    <div class="interest-grid">
+      <label class="interest-choice"><input type="checkbox" name="interest" value="tech"> Tech</label>
+      <label class="interest-choice"><input type="checkbox" name="interest" value="gaming"> Gaming</label>
+      <label class="interest-choice"><input type="checkbox" name="interest" value="music"> Music</label>
+      <label class="interest-choice"><input type="checkbox" name="interest" value="sports"> Sports</label>
+      <label class="interest-choice"><input type="checkbox" name="interest" value="campus-life"> Campus life</label>
+      <label class="interest-choice"><input type="checkbox" name="interest" value="entertainment"> Entertainment</label>
+      <label class="interest-choice"><input type="checkbox" name="interest" value="relationships"> Relationships</label>
+      <label class="interest-choice"><input type="checkbox" name="interest" value="style"> Style</label>
+      <label class="interest-choice"><input type="checkbox" name="interest" value="books"> Books</label>
+    </div>
+    <p id="status" class="msg" role="status" aria-live="polite"></p>
+    <button class="btn full" id="save" type="submit">Save and enter GUHSIP</button>
+    <a href="feed.html" class="ghost full" style="display:block;text-align:center;margin-top:10px">Skip for now</a>
+  </form>
+</section></div>
+<script src="config.js"></script><script src="common.js"></script>
+<script>
+guard().then(async id => {
+ if (!id) return;
+ const {data}=await sb.from('profiles').select('bio').eq('id',id).maybeSingle();
+ if(data?.bio) $('bio').value=data.bio;
+ const {data:userData}=await sb.auth.getUser();
+ const saved=userData.user?.user_metadata?.interests||[];
+ document.querySelectorAll('[name="interest"]').forEach(c=>c.checked=saved.includes(c.value));
+});
+$('setup').onsubmit=async e=>{
+ e.preventDefault();$('save').disabled=true;$('status').textContent='Saving your preferences…';
+ const interests=[...document.querySelectorAll('[name="interest"]:checked')].map(c=>c.value);
+ const {data:{user},error}=await sb.auth.getUser();
+ if(error||!user){$('status').textContent='Your session expired. Please log in again.';$('save').disabled=false;return;}
+ const profile=await sb.from('profiles').update({bio:$('bio').value.trim()||null}).eq('id',user.id);
+ if(profile.error){$('status').textContent=friendly(profile.error,"Couldn't save your profile. Try again.");$('save').disabled=false;return;}
+ const meta=await sb.auth.updateUser({data:{...(user.user_metadata||{}),interests,onboarding_completed:true}});
+ if(meta.error){$('status').textContent=friendly(meta.error,"Your bio was saved, but preferences couldn't be saved.");$('save').disabled=false;return;}
+ $('status').textContent='All set. Welcome to your corner of GUHSIP.';location.href='feed.html';
+};
+</script></body></html>
