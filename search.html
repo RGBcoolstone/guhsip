@@ -1,31 +1,36 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Search | GUHSIP</title><link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
-<body>
-<main>
-  <h2>Search</h2>
-  <input id="q" placeholder="Search people or sips..." autocomplete="off">
-  <div id="res"></div>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081711">
+<title>Discover | GUHSIP</title><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><main class="search-page">
+  <header class="search-hero"><p class="eyebrow">THE COMMUNITY IS YOURS</p><h1>Find your people.<br>Follow the conversation.</h1><p>Search Guhsippers and discover sips from across the community.</p></header>
+  <div class="search-box"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Search people, topics or sips..." autocomplete="off" aria-label="Search GUHSIP"><button id="clear" class="ghost" type="button" hidden>Clear</button></div>
+  <div class="search-topics" aria-label="Explore topics"><button type="button" data-q="gaming">🎮 Gaming</button><button type="button" data-q="music">🎧 Music</button><button type="button" data-q="tech">💻 Tech</button><button type="button" data-q="campus">🎓 Campus</button><button type="button" data-q="sports">⚽ Sports</button><button type="button" data-q="relationships">💬 Relationships</button></div>
+  <div id="res" aria-live="polite"><div class="search-hint"><strong>What's on your mind?</strong>Search a username, a topic, or a phrase to get started.</div></div>
 </main>
 <script src="config.js"></script><script src="common.js"></script>
 <script>
-let tm;
-const refresh = () => run($('q').value.trim());
-async function run(t) {
-  if (t.length < 2) return $('res').innerHTML = '<p class="muted">Type at least 2 letters.</p>';
-  const s = t.replace(/[%_\\]/g, '\\$&');
-  const [pp, ps] = await Promise.all([
-    sb.from('profiles').select('id,username,avatar_url,verified,bio').ilike('username', `%${s}%`).limit(10),
-    sb.from('posts').select(SEL).ilike('body', `%${s}%`).order('created_at', { ascending: false }).limit(30),
-  ]);
-  if (pp.error && ps.error) return $('res').innerHTML = `<p class="muted">${offline(pp.error) ? OFFLINE : "Couldn't search right now. Please try again in a moment."}</p>`;
-  await loadFollowing();
-  const people = (pp.data || []).map(p => `<div class="card"><div class="who">${avatar(p.avatar_url, p.username)}<div style="flex:1;min-width:0"><a href="profile.html?u=${esc(p.username)}"><b>@${esc(p.username)}</b></a>${p.verified ? VB : ''}<div class="meta">${esc((p.bio || '').slice(0, 80))}</div></div>${followBtn(p.id)}</div></div>`).join('');
-  const sips = (ps.data || []).map(card).join('');
-  $('res').innerHTML = (people ? '<h2>People</h2>' + people : '') + (sips ? '<h2>Sips</h2>' + sips : '') || '<p class="muted">Nothing found. Try a different word.</p>';
-  $('res').querySelectorAll('.card[data-id]').forEach(c => io.observe(c));
+let tm, request=0;
+const refresh=()=>run($('q').value.trim());
+async function run(t){
+ const n=++request;
+ $('clear').hidden=!t;
+ if(t.length<2){$('res').innerHTML='<div class="search-hint"><strong>Explore GUHSIP</strong>Type at least 2 characters, or choose a topic above.</div>';return;}
+ $('res').innerHTML='<p class="muted">Looking through the community…</p>';
+ const s=t.replace(/[%_\\]/g,'\\$&');
+ const [pp,ps]=await Promise.all([
+  sb.from('profiles').select('id,username,avatar_url,verified,bio').ilike('username',`%${s}%`).limit(12),
+  sb.from('posts').select(SEL).ilike('body',`%${s}%`).order('created_at',{ascending:false}).limit(30)
+ ]);
+ if(n!==request)return;
+ if(pp.error&&ps.error){$('res').innerHTML=`<p class="muted">${offline(pp.error)?OFFLINE:"Couldn't search right now. Please try again in a moment."}</p>`;return;}
+ await loadFollowing();await loadBlocked();
+ const people=(pp.data||[]).filter(p=>!BLOCKED.has(p.id)).map(p=>`<div class="card"><div class="who">${avatar(p.avatar_url,p.username)}<div style="flex:1;min-width:0"><a href="profile.html?u=${esc(p.username)}"><b>@${esc(p.username)}</b></a>${p.verified?VB:''}<div class="meta">${esc((p.bio||'').slice(0,90))}</div></div>${followBtn(p.id)}</div></div>`).join('');
+ const sips=(ps.data||[]).filter(p=>!BLOCKED.has(p.author_id)).map(card).join('');
+ $('res').innerHTML=(people?'<h2 class="search-results-title">People</h2><div class="people-results">'+people+'</div>':'')+(sips?'<h2 class="search-results-title">Sips</h2>'+sips:'')||'<div class="search-hint"><strong>No matches yet.</strong>Try another username, topic or phrase.</div>';
+ $('res').querySelectorAll('.card[data-id]').forEach(c=>io.observe(c));
 }
-$('q').oninput = () => { clearTimeout(tm); tm = setTimeout(refresh, 350); };
-guard().then(id => { if (id) $('q').focus(); });
+$('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(refresh,300);};
+$('clear').onclick=()=>{$('q').value='';refresh();$('q').focus();};
+document.querySelector('.search-topics').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;$('q').value=b.dataset.q;refresh();};
+guard().then(id=>{if(id){$('q').focus();const q=new URLSearchParams(location.search).get('q');if(q){$('q').value=q;refresh();}}});
 </script></body></html>
