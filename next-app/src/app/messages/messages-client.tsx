@@ -48,7 +48,7 @@ export default function MessagesClient() {
     if (!ids.length) { setConversations([]); return; }
     const { data: profiles, error: profileError } = await supabase.from("profiles").select("id,username,avatar_url,verified").in("id", ids);
     if (profileError) { setNotice(profileError.message); return; }
-    const byId = new Map((profiles ?? []).map((p: Profile) => [p.id, p]));
+    const byId = new Map<string, Profile>((profiles ?? []).map((p: Profile) => [p.id, p] as [string, Profile]));
     setConversations([...latest.entries()].flatMap(([id, item]) => {
       const profile = byId.get(id);
       return profile ? [{ peer: profile, latest: item.message, unread: item.unread }] : [];
