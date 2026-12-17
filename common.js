@@ -62,6 +62,10 @@ async function guard(optional) {
   if (!data.session) { if (!optional) { sessionStorage.setItem('next', location.pathname.split('/').pop() + location.search); location.href = 'index.html'; } return null; }
   me = data.session.user.id;
   document.body.classList.add('has-side');
+  if (!document.querySelector('.christmas-lights')) {
+    document.body.insertAdjacentHTML('afterbegin', '<div class="christmas-lights app-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>');
+    document.body.classList.add('holiday-app');
+  }
   document.body.insertAdjacentHTML('afterbegin',
     `<aside class="side"><a class="brand" href="feed.html">${logo('mini')}<span class="word">${WORD}</span></a>
      <nav>${link('feed.html', 'home', 'Home')}${link('search.html', 'search', 'Search')}${link('notifications.html', 'bell', 'Notifications')}${link('messages.html', 'chat', 'Messages')}${link('profile.html', 'user', 'Profile')}${link('settings.html', 'gear', 'Settings')}</nav></aside>
