@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Profile = { username: string; avatar_url: string | null; verified: boolean };
+type Comment = { id: string; body: string; author_id: string; profiles: { username: string } | null };
 type Post = {
   id: string; body: string | null; image_url: string | null; created_at: string;
   author_id: string; community_id: string; post_type: string; rating: number | null;
@@ -45,7 +46,7 @@ export default function FeedClient() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [openComments, setOpenComments] = useState<string | null>(null);
-  const [comments, setComments] = useState<Record<string, {id:string; body:string; author_id:string; profiles:{username:string}|null}[]>>({});
+  const [comments, setComments] = useState<Record<string, Comment[]>>({});
   const [commentText, setCommentText] = useState("");
 
   const load = useCallback(async (uid = userId, comm = community, type = postType, feedTab = tab) => {
@@ -129,7 +130,7 @@ export default function FeedClient() {
     if (openComments === postId) { setOpenComments(null); return; }
     setOpenComments(postId);
     const { data, error } = await supabase.from("comments").select("id,body,author_id,profiles!author_id(username)").eq("post_id", postId).order("created_at");
-    if (!error) setComments(current => ({ ...current, [postId]: (data || []) as typeof current[string] }));
+    if (!error) setComments(current => ({ ...current, [postId]: (data || []) as Comment[] }));
   }
   async function sendComment(event: FormEvent<HTMLFormElement>, postId: string) {
     event.preventDefault();
