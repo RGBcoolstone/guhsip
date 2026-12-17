@@ -77,9 +77,13 @@ $('ef').onsubmit = async e => {
   if (links.some(l => !safe(l))) return $('em').textContent = 'Links must start with http:// or https://';
   const upd = { bio: $('bio').value.trim() || null, links }, f = $('pic').files[0];
   if (f) {
+    if (!/^image\\/(jpeg|png|webp)$/i.test(f.type)) return $('em').textContent = 'Choose a JPEG, PNG or WebP photo.';
     if (f.size > 10 * 1024 * 1024) return $('em').textContent = 'Photo must be under 10 MB.';
+    let image;
+    try { image = await squash(f, 512); }
+    catch (err) { return $('em').textContent = err.message || 'Could not process that photo.'; }
     const path = `${me}/avatar-${Date.now()}.jpg`;
-    const up = await sb.storage.from('post-images').upload(path, await squash(f, 512), { contentType: 'image/jpeg' });
+    const up = await sb.storage.from('post-images').upload(path, image, { contentType: 'image/jpeg' });
     if (up.error) return $('em').textContent = 'Photo upload failed. Try a smaller image.';
     upd.avatar_url = sb.storage.from('post-images').getPublicUrl(path).data.publicUrl;
   }
