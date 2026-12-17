@@ -1,107 +1,86 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GUHSIP: What's the sip?</title><link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
-<body>
-<div class="hero" id="hero"></div>
-<main class="narrow">
-  <div class="card">
-    <div class="tabs"><button id="tl" type="button">Log in</button><button id="ts" type="button">Sign up</button></div>
-    <form id="f">
-      <input id="em" type="email" autocomplete="email" placeholder="Email" hidden>
-      <input id="u" autocomplete="username" required>
-      <input id="p" type="password" placeholder="Password (8+ characters)" required>
-      <label id="tr" class="terms" hidden><input id="t" type="checkbox"><span>I'm 18 or older. I won't post threats, harassment, hate, nudes or doxxing, or target named students or staff. I'm responsible for what I post, and GUHSIP isn't. My email is stored privately and may be shared with authorities if the law requires. Rule-breaking posts and accounts get removed. <a href="rules.html" target="_blank">Read the rules</a>.</span></label>
-      <button id="go" class="btn full">Log in</button><p id="msg" class="msg"></p>
-    </form>
-        <div id="alt"><div class="or">or</div><button type="button" id="gg" class="ghost full">Continue with Google</button>
-      <p class="muted" style="font-size:12px;margin-top:8px">By continuing with Google you accept the <a href="rules.html" target="_blank">rules</a> and confirm you are 18 or older.</p></div>
-    <p class="muted" style="text-align:center;margin-top:12px"><a href="guhsipdownload.html">Get the Android app</a></p>
-    <p class="muted" id="fgp">Forgot your password? <a href="#" id="fg">Reset it</a></p>
-    <div id="rc" hidden>
-      <h2>Save your recovery code</h2>
-      <p class="muted">This lets you reset your password without email. It is shown once. Screenshot it or write it down.</p>
-      <div class="code" id="code"></div>
-      <button id="cp" class="btn full" type="button">Copy code</button>
-      <button id="ok" class="ghost full" type="button" style="margin-top:8px">I saved it, continue</button>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="GUHSIP — the campus conversation starts here. Share a sip, find your community, and choose how you show up.">
+  <title>GUHSIP — What's the sip?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="landing-page">
+  <header class="landing-nav">
+    <a class="landing-brand" href="index.html"><span class="brand-mark">G</span><span>GUHSIP</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#how-it-works">How it works</a>
+      <a href="#your-space">Your space</a>
+      <a href="rules.html">Community rules</a>
+    </nav>
+    <div class="landing-nav-actions">
+      <a class="landing-login" href="login.html">Log in</a>
+      <a class="landing-cta small" href="login.html#signup">Join GUHSIP <span aria-hidden="true">↗</span></a>
     </div>
-    <div id="rp" hidden>
-      <h2>Reset password</h2>
-      <p class="muted">Enter your username, your recovery code and a new password.</p>
-      <form id="rf">
-        <input id="ru" placeholder="Username" required><input id="rcode" placeholder="Recovery code" required>
-        <input id="rnp" type="password" autocomplete="new-password" placeholder="New password (8+ characters)" required>
-        <button class="btn full">Set new password</button>
-      </form>
-      <details><summary>No recovery code? Email me a reset link instead</summary>
-        <form id="sr"><input id="rem" type="email" placeholder="Your email" required><button class="btn full">Send reset link</button></form></details>
-      <p id="rm" class="msg"></p>
-    </div>
-  </div>
-</main>
-<script src="config.js"></script><script src="common.js"></script>
-<script>
-$('hero').innerHTML = `${logo('logo')}<span class="word">${WORD}</span><p class="tag">What's the sip?</p>`;
-const here = f => new URL(f, location.href).href;
-let mode = 'login';
-const dest = () => { const n = sessionStorage.getItem('next'); sessionStorage.removeItem('next'); return n || 'feed.html'; };
-const msg = (t, ok) => { $('msg').textContent = t || ''; $('msg').className = 'msg' + (ok ? ' ok' : ''); };
-function setMode(m) {
-  mode = m; const s = m === 'signup';
-  $('tl').classList.toggle('on', !s); $('ts').classList.toggle('on', s);
-  $('em').hidden = $('tr').hidden = !s; $('em').required = s;
-  $('u').placeholder = s ? 'Username (shown to others)' : 'Email or username';
-  $('p').autocomplete = s ? 'new-password' : 'current-password';
-  $('go').textContent = s ? 'Create account' : 'Log in'; msg();
-}
-$('tl').onclick = () => setMode('login'); $('ts').onclick = () => setMode('signup'); setMode('login');
-sb.auth.getSession().then(({ data }) => { if (data.session) location.href = dest(); });
+  </header>
 
-$('f').onsubmit = async e => {
-  e.preventDefault(); msg();
-  const v = $('u').value.trim().toLowerCase(), p = $('p').value;
-  if (p.length < 8) return msg('Password must be at least 8 characters.');
-  if (mode === 'login') {
-    const r = await sb.auth.signInWithPassword({ email: v.includes('@') ? v : v + '@guhsip.app', password: p });
-    if (r.error) return msg(offline(r.error) ? OFFLINE : /confirm/i.test(r.error.message) ? 'Verify your email first. Check your inbox and spam folder.' : 'Wrong email, username or password.');
-    const adm = await sb.from('admins').select('user_id').eq('user_id', r.data.user.id).maybeSingle();
-    return location.href = adm.data ? 'admin.html' : 'feed.html';
-  }
-  if (!/^[a-z0-9_]{3,20}$/.test(v)) return msg('Username must be 3 to 20 letters, numbers or underscores.');
-  if (!$('t').checked) return msg('Accept the rules to create an account.');
-  const free = await sb.rpc('username_free', { u: v });
-  if (free.error) return msg(friendly(free.error, 'Something went wrong. Please try again in a moment.'));
-  if (!free.data) return msg('That username is taken or reserved.');
-  const r = await sb.auth.signUp({ email: $('em').value.trim().toLowerCase(), password: p, options: { data: { username: v }, emailRedirectTo: here('feed.html') } });
-  if (r.error) return msg(authMsg(r.error));
-  if (r.data.user && r.data.user.identities && !r.data.user.identities.length) return msg('That email already has an account. Try logging in.');
-  if (r.data.session) {
-    const code = await newCode();
-    if (!code) return location.href = dest();
-    document.querySelector('.tabs').hidden = $('f').hidden = $('fgp').hidden = $('alt').hidden = true; $('rc').hidden = false;
-    $('code').textContent = fmtCode(code);
-    $('cp').onclick = () => navigator.clipboard.writeText($('code').textContent).then(() => $('cp').textContent = 'Copied');
-    $('ok').onclick = () => location.href = dest();
-    return;
-  }
-  msg('Almost done. Click the link we emailed you to verify, then log in. Check spam too.', true);
-};
+  <main>
+    <section class="landing-hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> THE CAMPUS CONVERSATION STARTS HERE</p>
+        <h1>What's<br>the <span>sip?</span></h1>
+        <p class="hero-lede">The place to catch the conversation, share your perspective, and find your people — starting with the Miva community.</p>
+        <div class="hero-actions">
+          <a class="landing-cta" href="login.html#signup">Get into the conversation <span aria-hidden="true">↗</span></a>
+          <a class="landing-secondary" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="hero-footnote">18+ community · Your identity, your choice · Community-first</p>
+      </div>
+      <div class="hero-art" aria-label="GUHSIP conversation preview">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-stamp">THE<br>SIP<span>.</span></div>
+        <div class="float-card float-top"><span class="mini-avatar lime">M</span><div><b>Campus talk</b><small>What's happening at Miva?</small></div><span class="spark">✳</span></div>
+        <div class="conversation-card">
+          <div class="conversation-head"><span class="mini-avatar violet">?</span><div><b>campus_tea</b><small>Community sip · just now</small></div><span class="dots">•••</span></div>
+          <p>One thing about this community? There's always a conversation worth joining.</p>
+          <div class="conversation-tags"><span>#CampusLife</span><span>#Miva</span></div>
+          <div class="conversation-foot"><span>♡ 24</span><span>◯ 8 replies</span><span>↗ Share</span></div>
+        </div>
+        <div class="float-card float-bottom"><span class="pulse-bars"><i></i><i></i><i></i><i></i></span><div><b>Your voice belongs</b><small>Public · Alias · Anonymous</small></div></div>
+      </div>
+      <div class="hero-scroll"><span></span> SCROLL TO EXPLORE</div>
+    </section>
 
-$('gg').onclick = async () => {
-  const r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here(dest()) } });
-  if (r.error) msg(offline(r.error) ? OFFLINE : "Couldn't start Google sign-in. Please try again.");
-};
-$('fg').onclick = e => { e.preventDefault(); $('f').hidden = $('fgp').hidden = $('alt').hidden = document.querySelector('.tabs').hidden = true; $('rp').hidden = false; };
-const rmsg = t => $('rm').textContent = t;
-$('sr').onsubmit = async e => {
-  e.preventDefault();
-  const r = await sb.auth.resetPasswordForEmail($('rem').value.trim(), { redirectTo: here('reset.html') });
-  rmsg(r.error ? authMsg(r.error) : 'If that email has an account, a reset link is on its way.');
-};
-$('rf').onsubmit = async e => {
-  e.preventDefault();
-  const { data, error } = await sb.rpc('reset_password', { uname: $('ru').value.trim(), code: $('rcode').value.replace(/[^A-Za-z0-9]/g, '').toUpperCase(), newpw: $('rnp').value });
-  rmsg(error ? authMsg(error) : data ? 'Password changed. Reloading so you can log in...' : 'Wrong username or code, or too many tries. Wait 15 minutes.');
-  if (data) setTimeout(() => location.reload(), 1800);
-};
-</script></body></html>
+    <section class="landing-proof" id="your-space">
+      <div><strong>01</strong><span>Find your people</span><small>Campus, city, country and global conversations.</small></div>
+      <div><strong>02</strong><span>Speak your way</span><small>Choose public, alias or anonymous participation.</small></div>
+      <div><strong>03</strong><span>Keep it moving</span><small>Post a Sip, reply, react and follow conversations.</small></div>
+    </section>
+
+    <section class="landing-section" id="how-it-works">
+      <div class="section-intro">
+        <p class="eyebrow">YOUR FIRST FEW MINUTES</p>
+        <h2>Getting started<br>is <span>simple.</span></h2>
+        <p>Make your way into the community in a few clear steps. No complicated setup, no pressure to overshare.</p>
+      </div>
+      <div class="onboarding-steps">
+        <article class="onboarding-step"><div class="step-number">01</div><div><h3>Create your account</h3><p>Sign up with your email or continue with Google. GUHSIP is an 18+ community.</p></div><span class="step-icon">↗</span></article>
+        <article class="onboarding-step"><div class="step-number">02</div><div><h3>Choose how you show up</h3><p>Use your public identity, a persistent alias, or anonymous mode where available.</p></div><span class="step-icon">◉</span></article>
+        <article class="onboarding-step"><div class="step-number">03</div><div><h3>Find a community</h3><p>Start with Miva, then explore campus, city, national, global and topic conversations.</p></div><span class="step-icon">⌖</span></article>
+        <article class="onboarding-step"><div class="step-number">04</div><div><h3>Drop your first Sip</h3><p>Share a thought, ask a question, add a photo, or join a conversation already in motion.</p></div><span class="step-icon">✳</span></article>
+      </div>
+    </section>
+
+    <section class="identity-band">
+      <div><p class="eyebrow">YOUR IDENTITY. YOUR CALL.</p><h2>Be seen. Use an alias.<br>Or keep it <span>anonymous.</span></h2></div>
+      <p>Different conversations call for different levels of visibility. GUHSIP is designed to give you choices while keeping community rules in place. Never share private information about yourself or anyone else.</p>
+    </section>
+
+    <section class="landing-final">
+      <p class="eyebrow">YOUR COMMUNITY IS WAITING</p>
+      <h2>So... what's<br><span>the sip?</span></h2>
+      <a class="landing-cta" href="login.html#signup">Join the conversation <span aria-hidden="true">↗</span></a>
+      <p>18+ only. Read the <a href="rules.html">community rules</a> before joining.</p>
+    </section>
+  </main>
+  <footer class="landing-footer"><a class="landing-brand" href="index.html"><span class="brand-mark">G</span><span>GUHSIP</span></a><span>What's the sip?</span><a href="rules.html">Community rules</a><span>© GUHSIP</span></footer>
+</body>
+</html>
