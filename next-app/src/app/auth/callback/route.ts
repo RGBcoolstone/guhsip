@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const requested = request.nextUrl.searchParams.get("next");
-  const next = requested?.startsWith("/") && !requested.startsWith("//") ? requested : "/";
+  const next = requested?.startsWith("/") && !requested.startsWith("//") ? requested : "/feed";
 
   if (code) {
     const cookieStore = await cookies();
