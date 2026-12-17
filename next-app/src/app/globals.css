@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./feed.css";
 
 :root {
   color-scheme: dark;
