@@ -40,69 +40,188 @@
     </div>
   </div>
 </main>
-<script src="config.js"></script><script src="common.js"></script>
+<script src="config.js"></script>
 <script>
-$('hero').innerHTML = `${logo('logo')}<span class="word">${WORD}</span><p class="tag">What's the sip?</p>`;
-const here = f => new URL(f, location.href).href;
-let mode = 'login';
-const dest = () => { const n = sessionStorage.getItem('next'); sessionStorage.removeItem('next'); return n || 'feed.html'; };
-const msg = (t, ok) => { $('msg').textContent = t || ''; $('msg').className = 'msg' + (ok ? ' ok' : ''); };
-function setMode(m) {
-  mode = m; const s = m === 'signup';
-  $('tl').classList.toggle('on', !s); $('ts').classList.toggle('on', s);
-  $('em').hidden = $('tr').hidden = !s; $('em').required = s;
-  $('u').placeholder = s ? 'Username (shown to others)' : 'Email or username';
-  $('p').autocomplete = s ? 'new-password' : 'current-password';
-  $('go').textContent = s ? 'Create account' : 'Log in'; msg();
-}
-$('tl').onclick = () => { history.replaceState(null, '', location.pathname + location.search); setMode('login'); }; $('ts').onclick = () => { history.replaceState(null, '', location.pathname + location.search + '#signup'); setMode('signup'); }; setMode(location.hash.toLowerCase() === '#signup' ? 'signup' : 'login');
-sb.auth.getSession().then(({ data }) => { if (data.session) location.href = dest(); });
-
-$('f').onsubmit = async e => {
-  e.preventDefault(); msg();
-  const v = $('u').value.trim().toLowerCase(), p = $('p').value;
-  if (p.length < 8) return msg('Password must be at least 8 characters.');
-  if (mode === 'login') {
-    const r = await sb.auth.signInWithPassword({ email: v.includes('@') ? v : v + '@guhsip.app', password: p });
-    if (r.error) return msg(offline(r.error) ? OFFLINE : /confirm/i.test(r.error.message) ? 'Verify your email first. Check your inbox and spam folder.' : 'Wrong email, username or password.');
-    const adm = await sb.from('admins').select('user_id').eq('user_id', r.data.user.id).maybeSingle();
-    return location.href = adm.data ? 'admin.html' : 'feed.html';
-  }
-  if (!/^[a-z0-9_]{3,20}$/.test(v)) return msg('Username must be 3 to 20 letters, numbers or underscores.');
-  if (!$('t').checked) return msg('Accept the rules to create an account.');
-  const free = await sb.rpc('username_free', { u: v });
-  if (free.error) return msg(friendly(free.error, 'Something went wrong. Please try again in a moment.'));
-  if (!free.data) return msg('That username is taken or reserved.');
-  const r = await sb.auth.signUp({ email: $('em').value.trim().toLowerCase(), password: p, options: { data: { username: v }, emailRedirectTo: here('onboarding.html') } });
-  if (r.error) return msg(authMsg(r.error));
-  if (r.data.user && r.data.user.identities && !r.data.user.identities.length) return msg('That email already has an account. Try logging in.');
-  if (r.data.session) {
-    const code = await newCode();
-    if (!code) return location.href = dest();
-    document.querySelector('.tabs').hidden = $('f').hidden = $('fgp').hidden = $('alt').hidden = true; $('rc').hidden = false;
-    $('code').textContent = fmtCode(code);
-    $('cp').onclick = () => navigator.clipboard.writeText($('code').textContent).then(() => $('cp').textContent = 'Copied');
-    $('ok').onclick = () => location.href = dest();
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const form = el('f');
+  const message = (value, success = false) => {
+    el('msg').textContent = value || '';
+    el('msg').className = 'msg' + (success ? ' ok' : '');
+  };
+  const friendlyError = error => {
+    const m = String(error?.message || '');
+    if (!navigator.onLine || /failed to fetch|network|load failed/i.test(m)) return "You're offline. Check your connection and try again.";
+    if (/already|registered/i.test(m)) return 'That email already has an account. Try logging in.';
+    if (/rate|too many|seconds/i.test(m)) return 'Too many attempts. Please wait a few minutes and try again.';
+    if (/confirm/i.test(m)) return 'Verify your email first. Check your inbox and spam folder.';
+    if (/password/i.test(m)) return 'Please choose a stronger password.';
+    if (/valid email|invalid.*email/i.test(m)) return 'Please enter a valid email address.';
+    return 'Something went wrong. Please try again.';
+  };
+  const here = file => new URL(file, location.href).href;
+  const destination = () => {
+    const requested = sessionStorage.getItem('next');
+    sessionStorage.removeItem('next');
+    return requested || 'feed.html';
+  };
+  let mode = 'login';
+  let client;
+  try {
+    if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_KEY) throw new Error('GUHSIP authentication is not configured. Refresh and try again.');
+    client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
+  } catch (error) {
+    message(error.message || 'GUHSIP could not connect. Refresh and try again.');
+    el('go').disabled = true;
+    el('gg').disabled = true;
     return;
   }
-  msg('Almost done. Click the link we emailed you to verify, then log in. Check spam too.', true);
-};
 
-$('gg').onclick = async () => {
-  const r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here(dest()) } });
-  if (r.error) msg(offline(r.error) ? OFFLINE : "Couldn't start Google sign-in. Please try again.");
-};
-$('fg').onclick = e => { e.preventDefault(); $('f').hidden = $('fgp').hidden = $('alt').hidden = document.querySelector('.tabs').hidden = true; $('rp').hidden = false; };
-const rmsg = t => $('rm').textContent = t;
-$('sr').onsubmit = async e => {
-  e.preventDefault();
-  const r = await sb.auth.resetPasswordForEmail($('rem').value.trim(), { redirectTo: here('reset.html') });
-  rmsg(r.error ? authMsg(r.error) : 'If that email has an account, a reset link is on its way.');
-};
-$('rf').onsubmit = async e => {
-  e.preventDefault();
-  const { data, error } = await sb.rpc('reset_password', { uname: $('ru').value.trim(), code: $('rcode').value.replace(/[^A-Za-z0-9]/g, '').toUpperCase(), newpw: $('rnp').value });
-  rmsg(error ? authMsg(error) : data ? 'Password changed. Reloading so you can log in...' : 'Wrong username or code, or too many tries. Wait 15 minutes.');
-  if (data) setTimeout(() => location.reload(), 1800);
-};
+  function setMode(next) {
+    mode = next;
+    const signup = mode === 'signup';
+    el('tl').classList.toggle('on', !signup);
+    el('ts').classList.toggle('on', signup);
+    el('em').hidden = el('tr').hidden = !signup;
+    el('em').required = signup;
+    el('u').placeholder = signup ? 'Username (shown to others)' : 'Email or username';
+    el('p').autocomplete = signup ? 'new-password' : 'current-password';
+    el('go').textContent = signup ? 'Create account' : 'Log in';
+    el('go').disabled = false;
+    message('');
+  }
+  el('tl').addEventListener('click', () => {
+    history.replaceState(null, '', location.pathname + location.search);
+    setMode('login');
+  });
+  el('ts').addEventListener('click', () => {
+    history.replaceState(null, '', location.pathname + location.search + '#signup');
+    setMode('signup');
+  });
+  setMode(location.hash.toLowerCase() === '#signup' ? 'signup' : 'login');
+
+  client.auth.getSession().then(({data, error}) => {
+    if (error) throw error;
+    if (data.session) location.replace(destination());
+  }).catch(error => message(friendlyError(error)));
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    message('');
+    const usernameOrEmail = el('u').value.trim().toLowerCase();
+    const password = el('p').value;
+    if (password.length < 8) return message('Password must be at least 8 characters.');
+    el('go').disabled = true;
+    try {
+      if (mode === 'login') {
+        const {data, error} = await client.auth.signInWithPassword({
+          email: usernameOrEmail.includes('@') ? usernameOrEmail : usernameOrEmail + '@guhsip.app',
+          password
+        });
+        if (error) throw error;
+        const {data: admin} = await client.from('admins').select('user_id').eq('user_id', data.user.id).maybeSingle();
+        location.replace(admin ? 'admin.html' : destination());
+        return;
+      }
+      if (!/^[a-z0-9_]{3,20}$/.test(usernameOrEmail)) {
+        message('Username must be 3 to 20 letters, numbers or underscores.');
+        return;
+      }
+      if (!el('t').checked) {
+        message('Accept the rules to create an account.');
+        return;
+      }
+      const {data: free, error: checkError} = await client.rpc('username_free', {u: usernameOrEmail});
+      if (checkError) throw checkError;
+      if (!free) {
+        message('That username is taken or reserved.');
+        return;
+      }
+      const {data, error} = await client.auth.signUp({
+        email: el('em').value.trim().toLowerCase(),
+        password,
+        options: {data: {username: usernameOrEmail}, emailRedirectTo: here('onboarding.html')}
+      });
+      if (error) throw error;
+      if (data.user?.identities && !data.user.identities.length) {
+        message('That email already has an account. Try logging in.');
+        return;
+      }
+      if (data.session) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+        const recovery = Array.from(bytes, b => alphabet[b % alphabet.length]).join('');
+        const {error: codeError} = await client.rpc('set_recovery', {code: recovery});
+        if (!codeError) {
+          document.querySelector('.tabs').hidden = form.hidden = el('fgp').hidden = el('alt').hidden = true;
+          el('rc').hidden = false;
+          el('code').textContent = recovery.match(/.{4}/g).join('-');
+          el('cp').onclick = async () => {
+            try { await navigator.clipboard.writeText(el('code').textContent); el('cp').textContent = 'Copied'; }
+            catch { message('Select and copy the recovery code manually.'); }
+          };
+          el('ok').onclick = () => location.replace(destination());
+        } else {
+          message('Account created, but we could not create your recovery code. Save your password securely and continue to your profile.', true);
+          el('go').disabled = false;
+        }
+        return;
+      }
+      message('Almost done. Click the link we emailed you to verify, then log in. Check spam too.', true);
+    } catch (error) {
+      message(friendlyError(error));
+    } finally {
+      if (!form.hidden) el('go').disabled = false;
+    }
+  });
+
+  el('gg').addEventListener('click', async () => {
+    el('gg').disabled = true;
+    try {
+      const {error} = await client.auth.signInWithOAuth({
+        provider: 'google',
+        options: {redirectTo: here(destination())}
+      });
+      if (error) throw error;
+      // OAuth redirects the browser; a successful call intentionally leaves this page.
+    } catch (error) {
+      message(friendlyError(error));
+      el('gg').disabled = false;
+    }
+  });
+
+  el('fg').addEventListener('click', event => {
+    event.preventDefault();
+    form.hidden = el('fgp').hidden = el('alt').hidden = document.querySelector('.tabs').hidden = true;
+    el('rp').hidden = false;
+  });
+  el('sr').addEventListener('submit', async event => {
+    event.preventDefault();
+    el('rm').textContent = '';
+    try {
+      const {error} = await client.auth.resetPasswordForEmail(el('rem').value.trim(), {redirectTo: here('reset.html')});
+      if (error) throw error;
+      el('rm').textContent = 'If that email has an account, a reset link is on its way.';
+    } catch (error) { el('rm').textContent = friendlyError(error); }
+  });
+  el('rf').addEventListener('submit', async event => {
+    event.preventDefault();
+    el('rm').textContent = '';
+    if (el('rnp').value.length < 8) {
+      el('rm').textContent = 'Password must be at least 8 characters.';
+      return;
+    }
+    try {
+      const {data, error} = await client.rpc('reset_password', {
+        uname: el('ru').value.trim(),
+        code: el('rcode').value.replace(/[^A-Za-z0-9]/g, '').toUpperCase(),
+        newpw: el('rnp').value
+      });
+      if (error) throw error;
+      el('rm').textContent = data ? 'Password changed. Reloading so you can log in...' : 'Wrong username or code, or too many tries. Wait 15 minutes.';
+      if (data) setTimeout(() => location.reload(), 1800);
+    } catch (error) { el('rm').textContent = friendlyError(error); }
+  });
+})();
 </script></body></html>
