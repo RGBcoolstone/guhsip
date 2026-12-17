@@ -169,7 +169,7 @@ export default function FeedClient() {
     const result = active
       ? await supabase.from("surprises").delete().match({ post_id: post.id, user_id: userId })
       : await supabase.from("surprises").insert({ post_id: post.id });
-    if (result.error) { setMessage(result.error.message); void loadFeed(userId, following, blocked); }
+    if (result.error) { setMessage(result.error.message); void loadFeed(following, blocked); }
   };
 
   const openComments = async (postId: string) => {
