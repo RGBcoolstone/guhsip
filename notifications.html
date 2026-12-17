@@ -3,24 +3,73 @@
 <title>Notifications | GUHSIP</title><link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body>
-<main>
-  <h2>Notifications</h2>
+<main class="notifications-page">
+  <div class="page-heading notification-heading">
+    <div><p class="eyebrow">YOUR COMMUNITY, IN REAL TIME</p><h1>Activity centre</h1><p>Every follow, reaction and conversation around your sips.</p></div>
+    <button id="markAll" class="ghost" type="button" hidden>Mark all read</button>
+  </div>
+  <div class="notification-toolbar">
+    <div class="notification-filters" role="group" aria-label="Filter notifications">
+      <button class="on" data-filter="all" type="button">All activity</button>
+      <button data-filter="unread" type="button">Unread <span id="unreadCount">0</span></button>
+    </div>
+    <span id="activityCount" class="muted"></span>
+  </div>
   <div id="ups"></div>
-  <div id="list" class="notification-list"></div>
+  <div id="list" class="notification-list" aria-live="polite"></div>
 </main>
 <script src="config.js"></script><script src="common.js"></script>
 <script>
+let allNotifications = [], activeFilter = 'all';
+const iconFor = kind => ({surprise:'🍵',follow:'✳',comment:'💬',warning:'⚑'}[kind] || '✦');
+const messageFor = n => n.kind === 'surprise' ? 'gave your sip a tea' : n.kind === 'follow' ? 'started following you' : n.kind === 'warning' ? 'sent you a community warning' : 'commented on your sip';
+function renderNotifications() {
+  const unread = allNotifications.filter(n => !n.read).length;
+  $('unreadCount').textContent = unread;
+  $('markAll').hidden = unread === 0;
+  const shown = allNotifications.filter(n => activeFilter === 'all' || !n.read);
+  $('activityCount').textContent = shown.length + (shown.length === 1 ? ' update' : ' updates');
+  $('list').innerHTML = shown.map(n => {
+    const p = n.profiles || {}, username = esc(p.username || 'GUHSIP member');
+    const target = n.post_id ? 'post.html?id=' + encodeURIComponent(n.post_id) : n.kind === 'follow' ? 'profile.html?u=' + encodeURIComponent(p.username || '') : '#';
+    const detail = n.kind === 'comment' && n.snippet ? '<p class="notification-snippet">“' + esc(n.snippet) + '”</p>' : n.kind === 'warning' && n.snippet ? '<p class="notification-snippet">' + esc(n.snippet) + '</p>' : '';
+    return '<article class="card notification-item ' + (n.read ? '' : 'unread') + '">' +
+      '<a class="notification-main" href="' + target + '">' +
+      '<span class="notification-symbol">' + iconFor(n.kind) + '</span>' +
+      avatar(p.avatar_url, p.username || '?') +
+      '<span class="notification-copy"><span><b>@' + username + '</b> ' + messageFor(n) + '</span>' +
+      detail + '<small>' + ago(n.created_at) + '</small></span></a>' +
+      (!n.read ? '<button class="notification-read" type="button" data-read="' + esc(n.id) + '">Mark read</button>' : '<span class="read-state">Read</span>') +
+      '</article>';
+  }).join('') || '<div class="search-hint"><strong>' + (activeFilter === 'unread' ? 'You’re all caught up.' : 'Your corner is quiet.') + '</strong>' + (activeFilter === 'unread' ? 'No unread updates right now.' : 'When someone follows, reacts or comments, you’ll see it here.') + '</div>';
+}
+async function markRead(ids) {
+  if (!ids.length) return;
+  const { error } = await sb.from('notifications').update({read:true}).in('id', ids);
+  if (error) return alert(friendly(error, "Couldn't update notifications. Please try again."));
+  allNotifications = allNotifications.map(n => ids.includes(n.id) ? {...n,read:true} : n);
+  renderNotifications();
+  await sb.from('profiles').update({updates_seen_at:new Date().toISOString()}).eq('id',me);
+  if ($('nb') && !allNotifications.some(n => !n.read)) $('nb').hidden = true;
+}
+$('notification-filters').onclick = () => {};
+document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => {
+  activeFilter = b.dataset.filter;
+  document.querySelectorAll('[data-filter]').forEach(x => x.classList.toggle('on', x === b));
+  renderNotifications();
+}));
+$('markAll').onclick = () => markRead(allNotifications.filter(n => !n.read).map(n => n.id));
+$('list').onclick = e => {
+  const b = e.target.closest('[data-read]');
+  if (b) { e.preventDefault(); markRead([b.dataset.read]); }
+};
 guard().then(async id => {
   if (!id) return;
   await loadUps($('ups'), 20);
-  const { data } = await sb.from('notifications').select('id,kind,post_id,snippet,read,created_at,profiles!actor_id(username,avatar_url,verified)').order('created_at', { ascending: false }).limit(50);
-  $('list').innerHTML = (data || []).map(n => {
-    const p = n.profiles || {}, u = esc(p.username);
-    return `<a class="card nt ${n.read ? '' : 'unread'}" ${n.post_id ? `href="post.html?id=${n.post_id}"` : n.kind === 'follow' ? `href="profile.html?u=${u}"` : ''}><div class="who">${avatar(p.avatar_url, p.username || '?')}
-      <div><b>@${u}</b>${p.verified ? VB : ''} ${n.kind === 'surprise' ? 'gave your sip a tea \u{1F375}' : n.kind === 'follow' ? 'became your Guhsipper \u{1F375}' : n.kind === 'warning' ? 'sent you a warning: ' + esc(n.snippet || '') + '. Three warnings means a ban.' : 'commented: ' + esc(n.snippet || '')}<div class="meta">${ago(n.created_at)}</div></div></div></a>`;
-  }).join('') || '<p class="muted">No notifications yet. When someone reacts to or comments on your sips, you will see it here.</p>';
-  await sb.from('notifications').update({ read: true }).eq('read', false);
-  await sb.from('profiles').update({ updates_seen_at: new Date().toISOString() }).eq('id', me);
-  if ($('nb')) $('nb').hidden = true;
+  const { data, error } = await sb.from('notifications').select('id,kind,post_id,snippet,read,created_at,profiles!actor_id(username,avatar_url,verified)').order('created_at', {ascending:false}).limit(75);
+  if (error) { $('list').innerHTML = '<p class="muted">Could not load activity. Refresh and try again.</p>'; return; }
+  allNotifications = data || [];
+  renderNotifications();
+  await sb.from('profiles').update({updates_seen_at:new Date().toISOString()}).eq('id',me);
 });
 </script></body></html>
