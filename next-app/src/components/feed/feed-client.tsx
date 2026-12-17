@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useSupabase } from "@/lib/supabase/use-supabase";
 
 type Profile = { username: string; avatar_url: string | null; verified: boolean };
@@ -83,7 +83,7 @@ export default function FeedClient() {
     setUsername(p.data?.username ?? "Guhsipper");
   }, [supabase]);
 
-  const loadFeed = useCallback(async (uid: string, followed: string[], hidden: string[]) => {
+  const loadFeed = useCallback(async (followed: string[], hidden: string[]) => {
     setLoading(true); setMessage("");
     let query = supabase.from("posts").select(SELECT).eq("hidden", false).order("created_at", { ascending: false }).limit(50);
     if (tab === "following") query = followed.length ? query.in("author_id", followed) : query.eq("author_id", "00000000-0000-0000-0000-000000000000");
@@ -126,18 +126,18 @@ export default function FeedClient() {
       const followed = (f.data ?? []).map((r) => r.following_id);
       const hidden = (b.data ?? []).map((r) => r.blocked_id);
       setFollowing(followed); setBlocked(hidden);
-      await loadFeed(user.id, followed, hidden);
+
     };
     void init();
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session) window.location.replace("/login?next=%2Ffeed");
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
-  }, [supabase, loadSocialState, loadFeed]);
+  }, [supabase, loadSocialState]);
 
   useEffect(() => {
     if (!userId) return;
-    void loadFeed(userId, following, blocked);
+    void loadFeed(following, blocked);
   }, [userId, following, blocked, loadFeed]);
 
   const changeFilters = (nextCommunity: string, nextType: string, nextTab = tab) => {
@@ -180,7 +180,7 @@ export default function FeedClient() {
     setComments(((data ?? []) as unknown as CommentRow[]).filter((comment) => !blocked.includes(comment.author_id)));
   };
 
-  const submitComment = async (event: React.FormEvent, postId: string) => {
+  const submitComment = async (event: FormEvent, postId: string) => {
     event.preventDefault();
     const value = commentDraft.trim();
     if (!value || busyComment) return;
@@ -194,7 +194,7 @@ export default function FeedClient() {
     setPosts((current) => current.map((post) => post.id === postId ? { ...post, comments: [{ count: (post.comments[0]?.count ?? 0) + 1 }] } : post));
   };
 
-  const submitPost = async (event: React.FormEvent) => {
+  const submitPost = async (event: FormEvent) => {
     event.preventDefault();
     if ((!body.trim() && !photo) || posting) return;
     setPosting(true); setMessage("");
@@ -213,7 +213,7 @@ export default function FeedClient() {
       });
       if (error) throw error;
       setBody(""); setPhoto(null); setPhotoPreview(""); setRating(0); setComposerType("gist");
-      await loadFeed(userId, following, blocked);
+      await loadFeed(following, blocked);
       setMessage("Your sip is live.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Couldn't publish your sip. Try again.");
@@ -228,7 +228,6 @@ export default function FeedClient() {
   };
 
   const visiblePosts = useMemo(() => posts, [posts]);
-  const currentCommunity = communityName(community || "all communities");
 
   return (
     <main className="g-feed-shell">
