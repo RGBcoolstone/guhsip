@@ -284,7 +284,7 @@ async function newCode() {
 
 // Shrink photos before upload (saves storage and your users' data)
 async function squash(file, max = 1280) {
-  if (!file || !/^image\\/(jpeg|png|webp)$/i.test(file.type)) throw new Error('Choose a JPEG, PNG or WebP image.');
+  if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type)) throw new Error('Choose a JPEG, PNG or WebP image.');
   if (typeof createImageBitmap !== 'function') throw new Error('This browser cannot process images. Try a different browser.');
   let bmp;
   try {
