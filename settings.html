@@ -1,31 +1,30 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Settings | GUHSIP</title><link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#081711"><title>Settings | GUHSIP</title><link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body>
 <main>
-  <h2>Settings</h2>
-  <div class="sh">Account</div>
-  <a class="card srow" href="profile.html"><span>My profile</span><span>&gt;</span></a>
-  <a class="card srow" href="profile.html?edit=1"><span>Edit profile, recovery code, delete account</span><span>&gt;</span></a>
-  <div class="sh">Community</div>
-  <a class="card srow" href="rules.html"><span>Rules</span><span>&gt;</span></a>
-  <a class="card srow" href="privacy.html"><span>Privacy policy</span><span>&gt;</span></a>
-  <a class="card srow" href="terms.html"><span>Terms of use</span><span>&gt;</span></a>
-  <div class="sh">Tutorial</div>
-  <a class="card srow" href="feed.html?tour=1"><span>Show the intro again</span><span class="pl">Play</span></a>
+  <header class="page-heading"><div><h1>Your space, your rules.</h1><p>Fine-tune your GUHSIP experience.</p></div></header>
+  <div class="settings-group">Your account</div>
+  <a class="card settings-card" href="profile.html"><span class="setting-icon">◎</span><span class="setting-copy"><strong>Your profile</strong><small>View your public profile, posts and followers.</small></span><span class="setting-arrow">›</span></a>
+  <a class="card settings-card" href="profile.html?edit=1"><span class="setting-icon">✎</span><span class="setting-copy"><strong>Edit your profile</strong><small>Update your bio, profile photo, links and recovery code.</small></span><span class="setting-arrow">›</span></a>
+  <a class="card settings-card" href="onboarding.html"><span class="setting-icon">✳</span><span class="setting-copy"><strong>Personalise GUHSIP</strong><small>Choose your interests and shape your feed.</small></span><span class="setting-arrow">›</span></a>
+  <div class="settings-group">Privacy & community</div>
+  <a class="card settings-card" href="rules.html"><span class="setting-icon">◇</span><span class="setting-copy"><strong>Community guidelines</strong><small>Know the rules that keep this space welcoming.</small></span><span class="setting-arrow">›</span></a>
+  <a class="card settings-card" href="privacy.html"><span class="setting-icon">◈</span><span class="setting-copy"><strong>Privacy policy</strong><small>Understand how your information is handled.</small></span><span class="setting-arrow">›</span></a>
+  <a class="card settings-card" href="terms.html"><span class="setting-icon">▤</span><span class="setting-copy"><strong>Terms of use</strong><small>Read the terms for using GUHSIP.</small></span><span class="setting-arrow">›</span></a>
+  <div class="settings-group">Help & app</div>
+  <a class="card settings-card" href="feed.html?tour=1"><span class="setting-icon">⌖</span><span class="setting-copy"><strong>Take the guided tour</strong><small>Get reacquainted with the main features.</small></span><span class="setting-arrow">›</span></a>
+  <a class="card settings-card" href="guhsipdownload.html"><span class="setting-icon">↓</span><span class="setting-copy"><strong>Get the Android app</strong><small>Install GUHSIP on your phone.</small></span><span class="setting-arrow">›</span></a>
   <div id="adm"></div>
-  <div class="sh">App</div>
-  <a class="card srow" href="guhsipdownload.html"><span>Download the Android app</span><span>&gt;</span></a>
-  <p class="muted">To install GUHSIP on your phone, open your browser menu and choose Add to Home screen.</p>
-  <button id="out" class="ghost full" style="margin-top:14px">Log out</button>
+  <button id="out" class="ghost full" style="margin-top:24px">Log out</button>
 </main>
 <script src="config.js"></script><script src="common.js"></script>
 <script>
 guard().then(async id => {
   if (!id) return;
   const a = await sb.from('admins').select('user_id').eq('user_id', id).maybeSingle();
-  if (a.data) $('adm').innerHTML = '<div class="sh">Admin</div><a class="card srow" href="admin.html"><span>Admin dashboard</span><span>&gt;</span></a>';
+  if (a.data) $('adm').innerHTML = '<div class="settings-group">Administration</div><a class="card settings-card" href="admin.html"><span class="setting-icon">✦</span><span class="setting-copy"><strong>Admin dashboard</strong><small>Moderation and community management.</small></span><span class="setting-arrow">›</span></a>';
 });
-$('out').onclick = async () => { await sb.auth.signOut(); location.href = 'index.html'; };
+$('out').onclick = async () => { $('out').disabled = true; await sb.auth.signOut(); location.href = 'index.html'; };
 </script></body></html>
