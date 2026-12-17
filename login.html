@@ -2,15 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GUHSIP: What's the sip?</title><link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
-<body>
-<div class="hero" id="hero"></div>
+<body class="auth-page">
+<div class="christmas-lights auth-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="hero auth-hero" id="hero"><img class="logo" src="logo.png" alt="GUHSIP logo"><span class="word">GUHSI<b>P</b></span><p class="tag">What's the sip?</p><p class="auth-season">YOUR PEOPLE. YOUR STORIES. YOUR SPACE.</p></div>
 <main class="narrow">
   <div class="card">
     <div class="tabs"><button id="tl" type="button">Log in</button><button id="ts" type="button">Sign up</button></div>
     <form id="f">
       <input id="em" type="email" autocomplete="email" placeholder="Email" hidden>
-      <input id="u" autocomplete="username" required>
-      <input id="p" type="password" placeholder="Password (8+ characters)" required>
+      <input id="u" type="text" autocomplete="username" placeholder="Email or username" aria-label="Email or username" required>
+      <input id="p" type="password" autocomplete="current-password" placeholder="Password (8+ characters)" aria-label="Password" required>
       <label id="tr" class="terms" hidden><input id="t" type="checkbox"><span>I'm 18 or older. I won't post threats, harassment, hate, nudes or doxxing, or target named students or staff. I'm responsible for what I post, and GUHSIP isn't. My email is stored privately and may be shared with authorities if the law requires. Rule-breaking posts and accounts get removed. <a href="rules.html" target="_blank">Read the rules</a>.</span></label>
       <button id="go" class="btn full">Log in</button><p id="msg" class="msg"></p>
     </form>
@@ -54,7 +55,7 @@ function setMode(m) {
   $('p').autocomplete = s ? 'new-password' : 'current-password';
   $('go').textContent = s ? 'Create account' : 'Log in'; msg();
 }
-$('tl').onclick = () => setMode('login'); $('ts').onclick = () => setMode('signup'); setMode('login');
+$('tl').onclick = () => { history.replaceState(null, '', location.pathname + location.search); setMode('login'); }; $('ts').onclick = () => { history.replaceState(null, '', location.pathname + location.search + '#signup'); setMode('signup'); }; setMode(location.hash.toLowerCase() === '#signup' ? 'signup' : 'login');
 sb.auth.getSession().then(({ data }) => { if (data.session) location.href = dest(); });
 
 $('f').onsubmit = async e => {
