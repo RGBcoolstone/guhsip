@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -145,7 +145,7 @@ export default function LoginPage() {
   );
 }
 
-const fieldStyle = {
+const fieldStyle: CSSProperties = {
   display: "block",
   width: "100%",
   marginTop: 7,
