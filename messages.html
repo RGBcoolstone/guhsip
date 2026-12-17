@@ -65,6 +65,7 @@ function head() {
 
 async function openThread() {
   $('thread').classList.add('has-chat'); $('mf').hidden = false;
+  await inbox();
   const { data: p } = await sb.from('profiles').select('id,username,avatar_url,verified').eq('username', u.toLowerCase()).maybeSingle();
   if (!p || p.id === me) { $('dm-empty').hidden = false; $('dm-empty').innerHTML = '<h2>Chat unavailable</h2><p>This account could not be found.</p><a href="messages.html">Back to chats</a>'; $('mf').hidden = true; return; }
   peer = p; pid = p.id;
