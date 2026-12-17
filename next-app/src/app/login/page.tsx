@@ -60,7 +60,7 @@ export default function LoginPage() {
           const bytes=crypto.getRandomValues(new Uint8Array(16));const alphabet="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
           const code=Array.from(bytes,b=>alphabet[b%alphabet.length]).join("");
           const {error:codeError}=await sb.rpc("set_recovery",{code});
-          if(!codeError){setRecoveryCode(code.match(/.{4}/g)?.join("-")??code);go("recovery-reset");return;}
+          if(!codeError){setRecoveryCode(code.match(/.{4}/g)?.join("-")??code);go("recovery-save");return;}
           showMessage("Account created, but GUHSIP couldn't create your recovery code. Keep your password safe and continue.",true);
           router.replace("/onboarding");router.refresh();return;
         }
@@ -118,7 +118,7 @@ export default function LoginPage() {
         </>}
       </form>
       <p role="status" aria-live="polite" style={{color:success?"#a3ff12":message?"#ff9b9b":"var(--muted)",minHeight:24,fontSize:13}}>{message}</p>
-      {mode==="login"&&<><div style={{textAlign:"center",color:"var(--muted)",padding:"16px 0"}}>or</div><button className="pill" disabled={busy} type="button" onClick={googleSignIn}>Continue with Google</button><p style={{fontSize:12,color:"var(--muted)",marginTop:14}}>By continuing, you confirm you are 18 or older and accept the community rules.</p><p style={{fontSize:13,color:"var(--muted)"}}>Forgot your password? <button className="g-inline-link" type="button" onClick={()=>go("recovery")}>Use recovery code</button> or <button className="g-inline-link" type="button" onClick={()=>go("email-reset")}>email me a reset link</button>.</p></>}
+      {mode==="login"&&<><div style={{textAlign:"center",color:"var(--muted)",padding:"16px 0"}}>or</div><button className="pill" disabled={busy} type="button" onClick={googleSignIn}>Continue with Google</button><p style={{fontSize:12,color:"var(--muted)",marginTop:14}}>By continuing, you confirm you are 18 or older and accept the community rules.</p><p style={{fontSize:13,color:"var(--muted)"}}>Forgot your password? <button className="g-inline-link" type="button" onClick={()=>go("recovery-reset")}>Use recovery code</button> or <button className="g-inline-link" type="button" onClick={()=>go("email-reset")}>email me a reset link</button>.</p></>}
       {(mode==="email-reset"||mode==="recovery-reset")&&<button className="g-inline-link" type="button" onClick={()=>go("login")}>Back to login</button>}
     </section>
   </main>;
