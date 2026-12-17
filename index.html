@@ -64,7 +64,7 @@ $('f').onsubmit = async e => {
   if (mode === 'login') {
     const r = await sb.auth.signInWithPassword({ email: v.includes('@') ? v : v + '@guhsip.app', password: p });
     if (r.error) return msg(offline(r.error) ? OFFLINE : /confirm/i.test(r.error.message) ? 'Verify your email first. Check your inbox and spam folder.' : 'Wrong email, username or password.');
-    const adm = await sb.from('admins').select('user_id').maybeSingle();
+    const adm = await sb.from('admins').select('user_id').eq('user_id', r.data.user.id).maybeSingle();
     return location.href = adm.data ? 'admin.html' : 'feed.html';
   }
   if (!/^[a-z0-9_]{3,20}$/.test(v)) return msg('Username must be 3 to 20 letters, numbers or underscores.');
