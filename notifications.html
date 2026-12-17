@@ -52,7 +52,6 @@ async function markRead(ids) {
   await sb.from('profiles').update({updates_seen_at:new Date().toISOString()}).eq('id',me);
   if ($('nb') && !allNotifications.some(n => !n.read)) $('nb').hidden = true;
 }
-$('notification-filters').onclick = () => {};
 document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => {
   activeFilter = b.dataset.filter;
   document.querySelectorAll('[data-filter]').forEach(x => x.classList.toggle('on', x === b));
