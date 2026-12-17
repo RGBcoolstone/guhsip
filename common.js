@@ -280,15 +280,26 @@ async function newCode() {
 
 // Shrink photos before upload (saves storage and your users' data)
 async function squash(file, max = 1280) {
+  if (!file || !/^image\\/(jpeg|png|webp)$/i.test(file.type)) throw new Error('Choose a JPEG, PNG or WebP image.');
+  if (typeof createImageBitmap !== 'function') throw new Error('This browser cannot process images. Try a different browser.');
+  let bmp;
   try {
-    const bmp = await createImageBitmap(file);
+    bmp = await createImageBitmap(file);
     const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
-    return b && b.size < file.size ? b : file;
-  } catch (e) { return file; }
+    c.width = Math.max(1, Math.round(bmp.width * k));
+    c.height = Math.max(1, Math.round(bmp.height * k));
+    const ctx = c.getContext('2d');
+    if (!ctx) throw new Error('Image processing is unavailable.');
+    ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((resolve, reject) => c.toBlob(
+      b => b ? resolve(b) : reject(new Error('Could not compress this image.')),
+      'image/jpeg', 0.82
+    ));
+    return blob;
+  } finally {
+    if (bmp) bmp.close();
+  }
 }
 
 // Blocking hides a person's sips and comments from you
