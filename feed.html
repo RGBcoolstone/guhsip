@@ -3,11 +3,14 @@
 <title>Home | GUHSIP</title><link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body>
-<main>
+<main class="feed-page">
+  <div class="page-heading feed-heading"><div><p class="eyebrow">THE CONVERSATION IS LIVE</p><h1>Your corner of GUHSIP.</h1><p>Catch up, drop a thought, and see what your people are saying.</p></div><div class="feed-live"><span></span> COMMUNITY LIVE</div></div>
+  <div class="social-layout"><section class="feed-column">
   <div id="ups"></div>
   <div class="tabs" id="ftabs"></div>
   <div class="filters"><select id="sc"></select><select id="st"></select></div>
-  <form id="pf" class="card">
+  <form id="pf" class="card composer-card">
+    <div class="composer-intro"><span class="composer-avatar">✳</span><div><strong>What’s the sip?</strong><small>Your next conversation starts here.</small></div></div>
     <div id="types" class="acts" style="margin-bottom:10px"></div>
     <div id="stars" class="stars" hidden></div>
     <textarea id="body" maxlength="1000" placeholder="Drop the sip..."></textarea>
@@ -20,7 +23,8 @@
       <button id="pb" class="btn">Post</button>
     </div>
   </form>
-  <div id="feed"></div>
+  <div id="feed" class="feed-stream"></div>
+  </section><aside class="feed-rail"><section class="card rail-card"><p class="rail-kicker">FIND YOUR CIRCLE</p><h2>Communities</h2><p class="muted">Jump into a topic and meet people on your wavelength.</p><div class="community-links"><a href="feed.html?c=miva">🎓 <span>MIVA</span><small>Campus life</small></a><a href="feed.html?c=gaming">🎮 <span>Gaming</span><small>Play & talk</small></a><a href="feed.html?c=music">🎧 <span>Music</span><small>Fresh sounds</small></a><a href="feed.html?c=tech">💻 <span>Tech</span><small>Build & explore</small></a><a href="feed.html?c=sports">⚽ <span>Sports</span><small>Match day</small></a><a href="feed.html?c=relationships">💬 <span>Relationships</span><small>Real talk</small></a></div></section><section class="card rail-card rail-note"><span class="rail-icon">✦</span><h3>Keep the space good.</h3><p class="muted">Be curious, respect boundaries, and report content that crosses the line.</p><a href="rules.html">Community guidelines</a></section></aside></div>
 </main>
 <script src="config.js"></script><script src="common.js"></script>
 <script>
