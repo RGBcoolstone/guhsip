@@ -186,3 +186,81 @@ button,input,textarea,select{font:inherit}
   @keyframes guhsip-rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* GUHSIP unified black + electric-green system — final route-wide overrides */
+:root {
+  color-scheme: dark;
+  --bg: #050705;
+  --surface: #0b100b;
+  --surface-2: #101710;
+  --line: rgba(163,255,18,.18);
+  --ink: #f4f7f0;
+  --muted: #9ba694;
+  --cyan: #a3ff12;
+  --lime: #a3ff12;
+  --violet: #a3ff12;
+  --accent: #a3ff12;
+  --accent-soft: rgba(163,255,18,.10);
+}
+html, body { background-color:#050705; color:var(--ink); }
+body {
+  background:
+    radial-gradient(ellipse 70% 34% at 50% -18%,rgba(163,255,18,.075),transparent 72%),
+    linear-gradient(180deg,#070a07 0%,#050705 58%,#070a07 100%) !important;
+}
+:where(h1,h2,h3,h4,.brand,.g-brand,.g-feed-brand) span,
+:where(.eyebrow,.g-eyebrow,.g-live-count,.g-guideline-icon,.g-chevron) { color:var(--accent) !important; }
+a:hover, .g-inline-link, .g-comments b, .g-comments a,
+.g-utility a, .g-profile-links a { color:var(--accent); }
+:where(.pill,.g-publish,.g-message-compose button,.g-report-form button,
+.g-admin-word-form button,.g-notice-tools button,.g-notice button,
+.g-admin-post button:not(.danger),.g-profile-actions button,.g-profile-actions a) {
+  background:var(--accent) !important; color:#080b06 !important; border-color:var(--accent) !important;
+}
+:where(.preview,.g-composer,.g-post,.g-rail-card,.g-upsip,.g-profile-card,
+.g-profile-sip,.g-message-layout,.g-inbox,.g-thread,.g-utility .g-result,
+.g-notice,.g-settings-list>a,.g-settings-list>button,.g-legal,.g-report-form,
+.g-admin-card,.g-admin-post,.g-login-card,.g-auth-card,.g-auth-panel,.g-form-card) {
+  border-color:var(--line);
+}
+:where(.g-composer,.g-post,.g-rail-card,.g-upsip,.g-profile-card,.g-profile-sip,
+.g-message-layout,.g-inbox,.g-thread,.g-result,.g-notice,.g-settings-list>a,
+.g-settings-list>button,.g-legal,.g-report-form,.g-admin-card,.g-login-card,
+.g-auth-card,.g-auth-panel,.g-form-card) {
+  background-color:#0b100b;
+}
+:where(input,textarea,select) {
+  color:var(--ink);
+  background-color:#070b07;
+  border-color:var(--line);
+  accent-color:var(--accent);
+}
+:where(input,textarea,select):focus {
+  border-color:var(--accent) !important;
+  box-shadow:0 0 0 3px rgba(163,255,18,.12) !important;
+  outline:none;
+}
+:where(.g-app-nav a.active,.g-app-nav a:hover,.g-feed-tabs button.active,
+.g-chat-row:hover,.g-chat-row.selected,.g-community-list button:hover,
+.g-community-list button.selected,.g-notice.unread) {
+  color:var(--accent);
+  background:rgba(163,255,18,.09);
+}
+:where(.g-avatar,.g-profile-avatar) {
+  background:linear-gradient(145deg,#caff75,#83d52b);
+  color:#10170a;
+}
+:where(.g-bubble.mine) { background:rgba(163,255,18,.10); border-color:rgba(163,255,18,.25); }
+:where(.g-follow,.g-upload,.g-emoji-button,.g-eye-toggle,.g-inline-link,
+.g-profile-account-tools>button:not(.g-danger)) {
+  color:var(--accent); border-color:rgba(163,255,18,.38); background:rgba(163,255,18,.08);
+}
+:where(.g-post-actions button:hover,.g-post-actions button.reacted) {
+  color:var(--accent); border-color:rgba(163,255,18,.5); background:rgba(163,255,18,.08);
+}
+.g-live i { background:var(--accent); box-shadow:0 0 14px var(--accent); }
+.g-guidelines { background:linear-gradient(145deg,#111a0d,#0a0e09); }
+.g-post-kind { color:var(--accent); background:rgba(163,255,18,.08); border:1px solid rgba(163,255,18,.22); }
+.g-profile-name h1,.g-profile-stats b { color:var(--ink); }
+::selection { color:#050705; background:var(--accent); }
