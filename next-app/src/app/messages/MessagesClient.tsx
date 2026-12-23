@@ -101,7 +101,7 @@ export default function MessagesClient(){
 
   async function blockPeer(){
     if(!peer)return;
-    if(!blocked&&!window.confirm("Block this person? They won't be able to message you."))return;
+    if(!blocked&&!window.confirm("Block this person? They won&apos;t be able to message you."))return;
     const result=blocked
       ?await supabase.from("blocks").delete().match({blocker_id:me,blocked_id:peer.id})
       :await supabase.from("blocks").insert({blocked_id:peer.id});
