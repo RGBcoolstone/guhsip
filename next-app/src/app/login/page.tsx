@@ -61,13 +61,13 @@ export default function LoginPage() {
         password,
         options: {
           data: { username },
-          emailRedirectTo: new URL("/auth/callback", window.location.origin).toString(),
+          emailRedirectTo: new URL("/auth/callback?next=%2Fonboarding", window.location.origin).toString(),
         },
       });
       if (error) throw error;
 
       if (data.session) {
-        router.replace("/feed");
+        router.replace("/onboarding");
         router.refresh();
       } else {
         setMessage("Almost done. Check your email and verify your account before logging in.");
