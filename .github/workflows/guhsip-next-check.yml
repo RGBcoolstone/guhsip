@@ -12,6 +12,10 @@ on:
       - "next-app/**"
       - ".github/workflows/guhsip-next-check.yml"
 
+concurrency:
+  group: guhsip-next-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
