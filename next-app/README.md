@@ -26,7 +26,7 @@ This directory contains the Next.js replacement being built alongside the curren
 | `/` | New GUHSIP landing page |
 | `/login` | Email/password login, username login, signup, Google OAuth, destination-aware redirect |
 | `/onboarding` | Profile bio and interest setup |
-| `/feed` | Supabase posts, photo uploads, filters, follows, blocks, comments, tea reactions, views and admin updates |
+| `/feed` | Supabase posts, photo uploads, filters, follows, blocks, comments, tea reactions, views and admin updates; opens shared posts directly |
 | `/profile` | Public profile, profile editor, avatar, bio, links, follows, block/report, recovery code and account deletion |
 | `/messages` | Inbox, private threads, unread counts, polling, block/report and message deletion |
 | `/notifications` | Activity feed, update cards and mark-read controls |
@@ -36,6 +36,7 @@ This directory contains the Next.js replacement being built alongside the curren
 | `/report` | Reports for posts, comments and profiles |
 | `/admin` | Admin-only moderation, reports, warnings, bans, blocked words and community broadcasts |
 | `/rules`, `/privacy`, `/terms` | Community guidelines and draft legal pages |
+| `/s/:id` | Open Graph/Twitter share preview, then redirect to the shared sip in the feed |
 
 ## Migration safety and remaining verification
 
@@ -47,7 +48,7 @@ Before switching production:
 - Configure and verify the Supabase Auth redirect URLs listed above.
 - Test signup, email confirmation, Google OAuth, password recovery, recovery codes and account deletion with test accounts.
 - Test Storage permissions, post/comment/message RLS, block behavior and admin-only actions against the existing project.
-- Migrate and verify the existing PWA/service-worker/install assets and sharing endpoint.
+- Verify PWA installation on target Android browsers and test share previews on WhatsApp, iMessage and social crawlers.
 - Run desktop/mobile browser tests and verify the Vercel preview deployment.
 - Only then change Vercel's Root Directory to `next-app`.
 
