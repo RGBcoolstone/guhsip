@@ -28,6 +28,9 @@ export default function ProfileClient() {
   const [photo,setPhoto]=useState<File|null>(null);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
+  const [recoveryCode,setRecoveryCode]=useState("");
+  const [recoveryBusy,setRecoveryBusy]=useState(false);
+  const [deleteBusy,setDeleteBusy]=useState(false);
 
   useEffect(()=>{let alive=true;(async()=>{
     const {data:{user}}=await supabase.auth.getUser(); if(!alive)return;
@@ -66,6 +69,27 @@ export default function ProfileClient() {
     }catch(e){setMessage(e instanceof Error?e.message:"Couldn't update your profile.");}
     finally{setBusy(false);}
   }
+  async function makeRecoveryCode(){
+    if(recoveryBusy)return;
+    if(!window.confirm("A new recovery code replaces your current one. Continue?"))return;
+    setRecoveryBusy(true);setMessage("");
+    const alphabet="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    const bytes=crypto.getRandomValues(new Uint8Array(16));
+    const code=Array.from(bytes,b=>alphabet[b%alphabet.length]).join("");
+    const {error}=await supabase.rpc("set_recovery",{code});
+    setRecoveryBusy(false);
+    if(error){setMessage("Couldn't create a recovery code. Please try again.");return;}
+    setRecoveryCode(code.match(/.{4}/g)?.join("-")||code);
+  }
+  async function deleteAccount(){
+    if(deleteBusy)return;
+    if(window.prompt("This permanently deletes your account, sips, comments and messages. Type DELETE to confirm.")!=="DELETE")return;
+    setDeleteBusy(true);setMessage("");
+    const {error}=await supabase.rpc("delete_my_account");
+    if(error){setMessage("Couldn't delete your account. Please try again.");setDeleteBusy(false);return;}
+    await supabase.auth.signOut();
+    window.location.replace("/");
+  }
   async function follow(){
     if(!profile)return;setIsFollowing(v=>!v);
     const result=isFollowing?await supabase.from("follows").delete().match({follower_id:me,following_id:profile.id}):await supabase.from("follows").insert({following_id:profile.id});
@@ -81,7 +105,7 @@ export default function ProfileClient() {
       <div className="g-profile-stats"><span><b>{sipCount}</b> sips</span><span><b>{followers}</b> Guhsippers</span><span><b>{following}</b> following</span></div>
       <p className="g-profile-bio">{profile.bio|| (own?"Add a bio so people know your vibe.":"No bio yet.")}</p>
       {!!profile.links?.length&&<div className="g-profile-links">{profile.links.filter(safeLink).map(link=><a key={link} href={link} target="_blank" rel="noopener noreferrer nofollow">{link.replace(/^https?:\/\/(www\.)?/i,"").slice(0,42)} ↗</a>)}</div>}
-      {editing&&own&&<form className="g-profile-editor" onSubmit={save}><label>Profile photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setPhoto(e.target.files?.[0]||null)}/></label><label>Bio<textarea maxLength={200} value={bio} onChange={e=>setBio(e.target.value)} placeholder="Tell people a little about yourself."/></label>{links.map((link,i)=><label key={i}>Link {i+1}<input value={link} onChange={e=>setLinks(old=>old.map((v,j)=>j===i?e.target.value:v))} placeholder="https://…"/></label>)}<button disabled={busy}>{busy?"Saving…":"Save profile"}</button></form>}
+      {editing&&own&&<form className="g-profile-editor" onSubmit={save}><label>Profile photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setPhoto(e.target.files?.[0]||null)}/></label><label>Bio<textarea maxLength={200} value={bio} onChange={e=>setBio(e.target.value)} placeholder="Tell people a little about yourself."/></label>{links.map((link,i)=><label key={i}>Link {i+1}<input value={link} onChange={e=>setLinks(old=>old.map((v,j)=>j===i?e.target.value:v))} placeholder="https://…"/></label>)}<button disabled={busy}>{busy?"Saving…":"Save profile"}</button><div className="g-profile-security"><h3>Account recovery</h3><p>Create a one-time recovery code so you can reset your password without email. Creating a new code replaces the old one.</p><button type="button" disabled={recoveryBusy} onClick={()=>void makeRecoveryCode()}>{recoveryBusy?"Creating…":"Generate recovery code"}</button>{recoveryCode&&<div className="g-recovery-code"><code>{recoveryCode}</code><button type="button" onClick={()=>void navigator.clipboard.writeText(recoveryCode)}>Copy code</button><small>Save this code somewhere private. It will only be shown here once.</small></div>}<h3>Delete account</h3><p>Permanently remove your account, sips, comments and messages. This cannot be undone.</p><button type="button" className="g-delete-account" disabled={deleteBusy} onClick={()=>void deleteAccount()}>{deleteBusy?"Deleting account…":"Delete my account"}</button></div></form>}
     </section>
     <div className="g-profile-feed-heading"><h2>Recent sips</h2><span>{sips.length} shown</span></div>
     {loading?<div className="g-profile-empty">Loading sips…</div>:sips.length===0?<div className="g-profile-empty">No sips here yet.</div>:sips.map(s=><article className="g-profile-sip" key={s.id}><small>{s.community_id} · {ago(s.created_at)}</small>{s.body&&<p>{s.body}</p>}{s.image_url&&<img src={s.image_url} alt="Post attachment"/>}<div><span>🍵 {s.surprises.length} teas</span><span>💬 {s.comments[0]?.count||0} comments</span><span>{s.view_count||0} views</span></div></article>)}
