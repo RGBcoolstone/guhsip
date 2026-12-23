@@ -112,7 +112,7 @@ export default function LoginPage() {
 
   return (
     <main className="shell" style={{ maxWidth: 520, paddingTop: 72, paddingBottom: 80 }}>
-      <a className="brand" href="/">GUHSI<span>P</span></a>
+      <Link className="brand" href="/">GUHSI<span>P</span></Link>
       <section className="preview" style={{ marginTop: 28, transform: "none" }}>
         <p className="eyebrow">YOUR PEOPLE. YOUR STORIES. YOUR SPACE.</p>
         <h1 style={{ fontSize: 48, marginTop: 12 }}>{mode === "login" ? "Welcome back." : "Join the circle."}</h1>
