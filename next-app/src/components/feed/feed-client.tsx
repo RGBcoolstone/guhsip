@@ -164,6 +164,22 @@ export default function FeedClient() {
     }
   };
 
+  const toggleBlock = async (authorId: string) => {
+    const active = blocked.includes(authorId);
+    if (!active && !window.confirm("Block this member? Their posts and comments will be hidden from your feed.")) return;
+    const next = active ? blocked.filter((id) => id !== authorId) : [...blocked, authorId];
+    setBlocked(next);
+    const result = active
+      ? await supabase.from("blocks").delete().match({ blocker_id: userId, blocked_id: authorId })
+      : await supabase.from("blocks").insert({ blocked_id: authorId });
+    if (result.error) {
+      setBlocked(blocked);
+      setMessage("Couldn't update the block setting.");
+      return;
+    }
+    void loadFeed(following, next);
+  };
+
   const toggleTea = async (post: Post) => {
     const active = post.surprises.some((row) => row.user_id === userId);
     setPosts((current) => current.map((item) => item.id === post.id ? { ...item, surprises: active ? item.surprises.filter((r) => r.user_id !== userId) : [...item.surprises, { user_id: userId }] } : item));
@@ -271,7 +287,7 @@ export default function FeedClient() {
                 const reacted = post.surprises.some((row) => row.user_id === userId);
                 const count = post.surprises.length;
                 return <article className="g-post" key={post.id}>
-                  <div className="g-post-author"><div className="g-avatar">{post.profiles?.avatar_url ? <img src={post.profiles.avatar_url} alt="" /> : author.slice(0,1).toUpperCase()}</div><div className="g-author-meta"><a href={"/profile?u=" + encodeURIComponent(author)}>@{author} {post.profiles?.verified && <span className="g-verified">✓</span>}</a><small>in {communityName(post.community_id)} · {timeAgo(post.created_at)}</small></div>{post.author_id !== userId && <button className="g-follow" onClick={() => void toggleFollow(post.author_id)}>{following.includes(post.author_id) ? "Following" : "+ Follow"}</button>}</div>
+                  <div className="g-post-author"><div className="g-avatar">{post.profiles?.avatar_url ? <img src={post.profiles.avatar_url} alt="" /> : author.slice(0,1).toUpperCase()}</div><div className="g-author-meta"><a href={"/profile?u=" + encodeURIComponent(author)}>@{author} {post.profiles?.verified && <span className="g-verified">✓</span>}</a><small>in {communityName(post.community_id)} · {timeAgo(post.created_at)}</small></div>{post.author_id !== userId && <><button className="g-follow" onClick={() => void toggleFollow(post.author_id)}>{following.includes(post.author_id) ? "Following" : "+ Follow"}</button><button className="g-follow" onClick={() => void toggleBlock(post.author_id)}>{blocked.includes(post.author_id) ? "Unblock" : "Block"}</button></>}</div>
                   {post.post_type !== "gist" && <span className="g-post-kind">{TYPES.find(([id]) => id === post.post_type)?.[1] ?? post.post_type}{post.rating ? " · " + "★".repeat(post.rating) + "☆".repeat(5-post.rating) : ""}</span>}
                   {post.body && <p className="g-post-body">{post.body}</p>}
                   {post.image_url && <img className="g-post-image" src={post.image_url} alt="Post attachment" loading="lazy" />}
