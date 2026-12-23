@@ -22,6 +22,7 @@ export default function ProfileClient() {
   const [followers,setFollowers]=useState(0);
   const [following,setFollowing]=useState(0);
   const [isFollowing,setIsFollowing]=useState(false);
+  const [isBlocked,setIsBlocked]=useState(false);
   const [editing,setEditing]=useState(false);
   const [bio,setBio]=useState("");
   const [links,setLinks]=useState(["","",""]);
@@ -41,14 +42,15 @@ export default function ProfileClient() {
     const {data}=await q.maybeSingle(); if(!alive)return;
     if(!data){setMessage("We couldn't find that Guhsipper.");setLoading(false);return;}
     const p=data as Profile;setProfile(p);setBio(p.bio||"");setLinks([...(p.links||[]),"","",""].slice(0,3));
-    const [posts,argumentsCount,followersCount,followingCount,followRow]=await Promise.all([
+    const [posts,argumentsCount,followersCount,followingCount,followRow,blockRow]=await Promise.all([
       supabase.from("posts").select("id,body,image_url,created_at,community_id,post_type,rating,view_count,surprises(user_id),comments(count)").eq("author_id",p.id).order("created_at",{ascending:false}).limit(30),
       supabase.from("posts").select("id",{count:"exact",head:true}).eq("author_id",p.id),
       supabase.from("follows").select("follower_id",{count:"exact",head:true}).eq("following_id",p.id),
       supabase.from("follows").select("following_id",{count:"exact",head:true}).eq("follower_id",p.id),
-      p.id===user.id?Promise.resolve({data:null}):supabase.from("follows").select("following_id").eq("follower_id",user.id).eq("following_id",p.id).maybeSingle()
+      p.id===user.id?Promise.resolve({data:null}):supabase.from("follows").select("following_id").eq("follower_id",user.id).eq("following_id",p.id).maybeSingle(),
+      p.id===user.id?Promise.resolve({data:null}):supabase.from("blocks").select("blocked_id").eq("blocker_id",user.id).eq("blocked_id",p.id).maybeSingle()
     ]);
-    if(!alive)return;setSips((posts.data||[]) as Sip[]);setSipCount((argumentsCount.count)||0);setLoading(false);setFollowers(followersCount.count||0);setFollowing(followingCount.count||0);setIsFollowing(!!followRow.data);
+    if(!alive)return;setSips((posts.data||[]) as Sip[]);setSipCount((argumentsCount.count)||0);setLoading(false);setFollowers(followersCount.count||0);setFollowing(followingCount.count||0);setIsFollowing(!!followRow.data);setIsBlocked(!!blockRow.data);
   })().catch((error)=>{if(alive){setMessage(error instanceof Error?error.message:"Couldn't load this profile.");setLoading(false);}});return()=>{alive=false}},[username,supabase]);
 
   async function save(event:FormEvent<HTMLFormElement>){
@@ -95,13 +97,20 @@ export default function ProfileClient() {
     const result=isFollowing?await supabase.from("follows").delete().match({follower_id:me,following_id:profile.id}):await supabase.from("follows").insert({following_id:profile.id});
     if(result.error)setIsFollowing(v=>!v);else setFollowers(n=>Math.max(0,n+(isFollowing?-1:1)));
   }
+  async function toggleBlock(){
+    if(!profile||profile.id===me)return;
+    if(!isBlocked&&!window.confirm("Block @"+profile.username+"? Their sips and comments will be hidden from your feed."))return;
+    const result=isBlocked?await supabase.from("blocks").delete().match({blocker_id:me,blocked_id:profile.id}):await supabase.from("blocks").insert({blocked_id:profile.id});
+    if(result.error){setMessage("Couldn't update the block setting.");return;}
+    setIsBlocked(!isBlocked);
+  }
   if(!profile)return <main className="g-profile-shell"><p className="g-profile-note">{message||"Loading profile…"}</p></main>;
   const own=profile.id===me;
   return <main className="g-profile-shell">
     <header className="g-profile-top"><Link href="/feed">← Back to the conversation</Link><span className="g-eyebrow">GUHSIP MEMBER</span></header>
     <section className="g-profile-card">
       <div className="g-profile-main"><div className="g-profile-avatar">{profile.avatar_url?<img src={profile.avatar_url} alt="" />:profile.username.slice(0,1).toUpperCase()}</div><div className="g-profile-name"><h1>@{profile.username} {profile.verified&&<span className="g-verified">✓</span>}</h1><p>On GUHSIP since {new Date(profile.created_at).toLocaleDateString(undefined,{month:"long",year:"numeric"})}</p></div>
-      <div className="g-profile-actions">{own?<button onClick={()=>setEditing(v=>!v)}>{editing?"Close editor":"Edit profile"}</button>:<><button onClick={()=>void follow()}>{isFollowing?"Following":"＋ Follow"}</button><Link href={"/messages?u="+encodeURIComponent(profile.username)}>Message</Link><Link href={"/report?u="+encodeURIComponent(profile.username)}>Report</Link></>}</div></div>
+      <div className="g-profile-actions">{own?<button onClick={()=>setEditing(v=>!v)}>{editing?"Close editor":"Edit profile"}</button>:<><button onClick={()=>void follow()}>{isFollowing?"Following":"＋ Follow"}</button><Link href={"/messages?u="+encodeURIComponent(profile.username)}>Message</Link><Link href={"/report?u="+encodeURIComponent(profile.username)}>Report</Link><button onClick={()=>void toggleBlock()}>{isBlocked?"Unblock":"Block"}</button></>}</div></div>
       <div className="g-profile-stats"><span><b>{sipCount}</b> sips</span><span><b>{followers}</b> Guhsippers</span><span><b>{following}</b> following</span></div>
       <p className="g-profile-bio">{profile.bio|| (own?"Add a bio so people know your vibe.":"No bio yet.")}</p>
       {!!profile.links?.length&&<div className="g-profile-links">{profile.links.filter(safeLink).map(link=><a key={link} href={link} target="_blank" rel="noopener noreferrer nofollow">{link.replace(/^https?:\/\/(www\.)?/i,"").slice(0,42)} ↗</a>)}</div>}
