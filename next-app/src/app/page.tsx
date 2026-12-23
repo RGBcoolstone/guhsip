@@ -1,9 +1,11 @@
+import Link from "next/link";
+
 export default function HomePage() {
   return (
     <main>
       <header className="shell nav">
-        <a className="brand" href="/" aria-label="GUHSIP home">GUHSI<span>P</span></a>
-        <a className="pill" href="/login">Join GUHSIP</a>
+        <Link className="brand" href="/" aria-label="GUHSIP home">GUHSI<span>P</span></Link>
+        <Link className="pill" href="/login">Join GUHSIP</Link>
       </header>
       <section className="shell hero">
         <div>
@@ -13,7 +15,7 @@ export default function HomePage() {
             A campus community for real conversations, shared interests and the people
             who make every story worth telling. Find your circle and bring your own flavour.
           </p>
-          <a className="pill" href="/login">Get into the conversation</a>
+          <Link className="pill" href="/login">Get into the conversation</Link>
         </div>
         <aside className="preview" aria-label="Example GUHSIP conversation">
           <small>COMMUNITY SIP · JUST NOW</small>
