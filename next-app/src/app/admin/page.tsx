@@ -19,8 +19,10 @@ export default function AdminPage(){
    supabase.from("blocked_words").select("word").order("word")
   ]);
   setUpsips((u.data||[]) as Upsip[]);setHidden((h.data||[]) as unknown as Post[]);setReports((r.data||[]) as unknown as Report[]);
-  setProfileReports((pr.data||[]).flatMap((x:any)=>x.profiles?[{id:x.profiles.id,username:x.profiles.username,reason:x.reason}]:[]));
-  setCommentReports((cr.data||[]).flatMap((x:any)=>x.comments?[{id:x.comments.id,body:x.comments.body,author_id:x.comments.author_id,username:x.comments.profiles?.username||"member",reason:x.reason}]:[]));
+  const profileRows=(pr.data||[]) as unknown as {profiles:{id:string;username:string}|null;reason:string}[];
+  const commentRows=(cr.data||[]) as unknown as {comments:{id:string;body:string;author_id:string;profiles:{username:string}|null}|null;reason:string}[];
+  setProfileReports(profileRows.flatMap((x)=>x.profiles?[{id:x.profiles.id,username:x.profiles.username,reason:x.reason}]:[]));
+  setCommentReports(commentRows.flatMap((x)=>x.comments?[{id:x.comments.id,body:x.comments.body,author_id:x.comments.author_id,username:x.comments.profiles?.username||"member",reason:x.reason}]:[]));
   setWords((w.data||[]).map((x:{word:string})=>x.word));
  },[supabase]);
  useEffect(()=>{let alive=true;(async()=>{const {data:{user}}=await supabase.auth.getUser();if(!alive)return;if(!user){window.location.replace("/login?next=%2Fadmin");return;}const {data}=await supabase.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();if(!alive)return;setAllowed(!!data);setChecking(false);if(data)await refresh();})();return()=>{alive=false}},[supabase,refresh]);
