@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { useSupabase } from "@/lib/supabase/use-supabase";
 
@@ -49,19 +51,20 @@ async function compressImage(file: File) {
 
 export default function FeedClient() {
   const supabase = useSupabase();
+  const params = useSearchParams();
   const [userId, setUserId] = useState("");
   const [username, setUsername] = useState("");
   const [posts, setPosts] = useState<Post[]>([]);
   const [upsips, setUpsips] = useState<Upsip[]>([]);
   const [following, setFollowing] = useState<string[]>([]);
   const [blocked, setBlocked] = useState<string[]>([]);
-  const [community, setCommunity] = useState("");
-  const [postType, setPostType] = useState("");
-  const [tab, setTab] = useState<"for-you" | "following">("for-you");
+  const [community, setCommunity] = useState(() => params.get("c") ?? "");
+  const [postType, setPostType] = useState(() => params.get("t") ?? "");
+  const [tab, setTab] = useState<"for-you" | "following">(() => params.get("f") === "1" ? "following" : "for-you");
   const [composerType, setComposerType] = useState("gist");
   const [rating, setRating] = useState(0);
   const [body, setBody] = useState("");
-  const [selectedCommunity, setSelectedCommunity] = useState("miva");
+  const [selectedCommunity, setSelectedCommunity] = useState(() => params.get("c") || "miva");
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState("");
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -102,14 +105,6 @@ export default function FeedClient() {
   }, [community, postType, supabase, tab]);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const c = params.get("c") ?? "";
-    const t = params.get("t") ?? "";
-    const f = params.get("f") === "1";
-    setCommunity(c); setSelectedCommunity(c || "miva"); setPostType(t); setTab(f ? "following" : "for-you");
-  }, []);
-
-  useEffect(() => {
     let alive = true;
     const init = async () => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -138,6 +133,8 @@ export default function FeedClient() {
 
   useEffect(() => {
     if (!userId) return;
+    // Fetching remote Supabase data is the external synchronization performed by this effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadFeed(following, blocked);
   }, [userId, following, blocked, loadFeed]);
 
@@ -249,7 +246,7 @@ export default function FeedClient() {
   return (
     <main className="g-feed-shell">
       <header className="g-feed-header">
-        <div><a className="g-feed-brand" href="/">GUHSI<span>P</span></a><p className="g-eyebrow">THE CONVERSATION IS LIVE</p><h1>Your corner of <span>GUHSIP.</span></h1><p>Catch up, drop a thought, and see what your people are saying.</p></div>
+        <div><Link className="g-feed-brand" href="/">GUHSI<span>P</span></Link><p className="g-eyebrow">THE CONVERSATION IS LIVE</p><h1>Your corner of <span>GUHSIP.</span></h1><p>Catch up, drop a thought, and see what your people are saying.</p></div>
         <div className="g-live"><i /> COMMUNITY LIVE <span className="g-live-count">NEW YEAR EDITION</span></div>
       </header>
       <nav className="g-app-nav" aria-label="Main navigation">
@@ -265,7 +262,7 @@ export default function FeedClient() {
             <select aria-label="Filter post type" value={postType} onChange={(e) => changeFilters(community, e.target.value)}><option value="">All types</option>{TYPES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
           </div>
           <form className="g-composer" onSubmit={submitPost}>
-            <div className="g-composer-title"><span className="g-spark">✳</span><div><strong>What's the sip, {username}?</strong><small>Your next conversation starts here. Keep it real.</small></div></div>
+            <div className="g-composer-title"><span className="g-spark">✳</span><div><strong>What&apos;s the sip, {username}?</strong><small>Your next conversation starts here. Keep it real.</small></div></div>
             <div className="g-type-row">{TYPES.map(([id, name]) => <button type="button" key={id} className={composerType === id ? "chosen" : ""} onClick={() => setComposerType(id)}>{name}</button>)}</div>
             {composerType === "review" && <div className="g-rating" aria-label="Choose a rating">{[1,2,3,4,5].map((n) => <button type="button" aria-label={n + " stars"} className={rating >= n ? "on" : ""} key={n} onClick={() => setRating(rating === n ? 0 : n)}>★</button>)}</div>}
             <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={1000} placeholder="Drop the sip..." aria-label="Write your post" />
