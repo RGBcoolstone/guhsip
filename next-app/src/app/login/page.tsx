@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Mode = "login" | "signup";
@@ -136,10 +137,11 @@ export default function LoginPage() {
           )}
           <button className="pill" disabled={busy} type="submit">{busy ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}</button>
         </form>
+        <p className="g-login-forgot"><Link href="/forgot-password">Forgot your password? Reset it</Link></p>
         <div style={{ textAlign: "center", color: "var(--muted)", padding: "16px 0" }}>or</div>
         <button className="pill" disabled={busy} type="button" onClick={googleSignIn}>Continue with Google</button>
         <p role="status" aria-live="polite" style={{ color: message ? "#ff9b9b" : "var(--muted)", minHeight: 24, fontSize: 13 }}>{message}</p>
-        <p style={{ color: "var(--muted)", fontSize: 12 }}>This is the first migrated authentication screen. Password recovery and the existing recovery-code flow are still on the legacy app until their migration is completed.</p>
+        <p style={{ color: "var(--muted)", fontSize: 12 }}>This is the first migrated authentication screen. You can reset your password by email or with your saved recovery code.</p>
       </section>
     </main>
   );
