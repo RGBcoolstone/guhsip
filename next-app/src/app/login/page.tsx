@@ -17,6 +17,11 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
+  function requestedNext() {
+    const value = new URLSearchParams(window.location.search).get("next");
+    return value && value.startsWith("/") && !value.startsWith("//") ? value : "/feed";
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
@@ -32,9 +37,10 @@ export default function LoginPage() {
       if (mode === "login") {
         const normalized = identity.trim().toLowerCase();
         const loginEmail = normalized.includes("@") ? normalized : normalized + "@guhsip.app";
-        const { error } = await supabase.auth.signInWithPassword({ email: loginEmail, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email: loginEmail, password });
         if (error) throw error;
-        router.replace("/feed");
+        const { data: admin } = await supabase.from("admins").select("user_id").eq("user_id", data.user.id).maybeSingle();
+        router.replace(admin ? "/admin" : requestedNext());
         router.refresh();
         return;
       }
@@ -95,7 +101,7 @@ export default function LoginPage() {
       const supabase = getSupabaseBrowserClient();
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: new URL("/auth/callback", window.location.origin).toString() },
+        options: { redirectTo: new URL("/auth/callback?next=" + encodeURIComponent(requestedNext()), window.location.origin).toString() },
       });
       if (error) throw error;
     } catch (error) {
