@@ -52,6 +52,7 @@ async function compressImage(file: File) {
 export default function FeedClient() {
   const supabase = useSupabase();
   const params = useSearchParams();
+  const requestedPost = params.get("post");
   const [userId, setUserId] = useState("");
   const [username, setUsername] = useState("");
   const [posts, setPosts] = useState<Post[]>([]);
@@ -96,13 +97,20 @@ export default function FeedClient() {
     const { data, error } = await query;
     if (error) setMessage(error.message);
     const safePosts = ((data ?? []) as unknown as Post[]).filter((post) => !hidden.includes(post.author_id));
+    if (requestedPost && !safePosts.some((post) => post.id === requestedPost)) {
+      const { data: sharedPost } = await supabase.from("posts").select(SELECT).eq("id", requestedPost).eq("hidden", false).maybeSingle();
+      if (sharedPost && !hidden.includes((sharedPost as unknown as Post).author_id)) safePosts.unshift(sharedPost as unknown as Post);
+    }
     setPosts(safePosts);
+    if (requestedPost && safePosts.some((post) => post.id === requestedPost)) {
+      window.requestAnimationFrame(() => document.getElementById("post-" + requestedPost)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    }
     setLoading(false);
     if (safePosts.length) {
       const ids = safePosts.map((post) => post.id);
       void supabase.rpc("record_views", { ids });
     }
-  }, [community, postType, supabase, tab]);
+  }, [community, postType, requestedPost, supabase, tab]);
 
   useEffect(() => {
     let alive = true;
@@ -283,7 +291,7 @@ export default function FeedClient() {
                 const author = post.profiles?.username ?? "Guhsipper";
                 const reacted = post.surprises.some((row) => row.user_id === userId);
                 const count = post.surprises.length;
-                return <article className="g-post" key={post.id}>
+                return <article id={"post-" + post.id} className={"g-post" + (post.id === requestedPost ? " g-post-highlight" : "")} key={post.id}>
                   <div className="g-post-author"><div className="g-avatar">{post.profiles?.avatar_url ? <img src={post.profiles.avatar_url} alt="" /> : author.slice(0,1).toUpperCase()}</div><div className="g-author-meta"><a href={"/profile?u=" + encodeURIComponent(author)}>@{author} {post.profiles?.verified && <span className="g-verified">✓</span>}</a><small>in {communityName(post.community_id)} · {timeAgo(post.created_at)}</small></div>{post.author_id !== userId && <><button className="g-follow" onClick={() => void toggleFollow(post.author_id)}>{following.includes(post.author_id) ? "Following" : "+ Follow"}</button><button className="g-follow" onClick={() => void toggleBlock(post.author_id)}>{blocked.includes(post.author_id) ? "Unblock" : "Block"}</button></>}</div>
                   {post.post_type !== "gist" && <span className="g-post-kind">{TYPES.find(([id]) => id === post.post_type)?.[1] ?? post.post_type}{post.rating ? " · " + "★".repeat(post.rating) + "☆".repeat(5-post.rating) : ""}</span>}
                   {post.body && <p className="g-post-body">{post.body}</p>}
