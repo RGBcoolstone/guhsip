@@ -198,3 +198,5 @@ body.newyear-app h1,body.newyear-app h2,body.newyear-app h3{font-family:Arial,He
 
 
 .g-notfound{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,#55e7ff12,transparent 55%),#080b1b}.g-notfound>span{font-size:clamp(70px,15vw,130px);font-weight:950;letter-spacing:-.1em;line-height:.9;color:var(--cyan);text-shadow:0 0 50px #55e7ff33}.g-notfound h1{font-size:clamp(32px,6vw,52px);letter-spacing:-.07em;margin:12px 0}.g-notfound h1 em{color:var(--cyan);font-style:normal}.g-notfound>p:not(.g-eyebrow){max-width:360px;color:var(--muted);font-size:13px;line-height:1.7}.g-notfound>a,.g-notfound>button{margin-top:15px;border:1px solid #55e7ff66;border-radius:11px;padding:11px 16px;background:#55e7ff12;color:var(--cyan);font-size:12px;font-weight:850;cursor:pointer}
+
+.g-post-highlight{border-color:var(--cyan)!important;box-shadow:0 0 0 1px #55e7ff55,0 0 42px #55e7ff18;scroll-margin-top:28px}
