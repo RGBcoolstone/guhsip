@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect,useMemo,useState } from "react";
+import { useEffect,useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSupabase } from "@/lib/supabase/use-supabase";
@@ -35,7 +35,7 @@ export default function SearchClient(){
   <header className="g-search-hero"><Link href="/feed">← GUHSIP</Link><p className="g-eyebrow">THE COMMUNITY IS YOURS</p><h1>Find your people.<br/><span>Follow the conversation.</span></h1><p>Search Guhsippers and discover sips from across the community.</p></header>
   <form className="g-search-box" onSubmit={e=>{e.preventDefault();void search();}}><span>⌕</span><input value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value.trim().length<2){setPeople([]);setSips([]);setSearched(false);}}} type="search" placeholder="Search people or sips…" aria-label="Search GUHSIP"/>{query&&<button type="button" onClick={()=>{setQuery("");setPeople([]);setSips([]);setSearched(false);}}>Clear</button>}<button type="submit" disabled={loading||query.trim().length<2}>{loading?"Searching…":"Search"}</button></form>
   <div className="g-search-topics">{topics.map(([q,label])=><button key={q} onClick={()=>void search(q)}>{label}</button>)}</div>
-  {loading?<div className="g-search-empty">Looking through the community…</div>:!searched?<div className="g-search-empty"><span>⌕</span><b>What's on your mind?</b><p>Search a username, a topic, or a phrase to get started.</p></div>:resultCount===0?<div className="g-search-empty"><span>✦</span><b>No matches yet.</b><p>Try another username, topic or phrase.</p></div>:<>
+  {loading?<div className="g-search-empty">Looking through the community…</div>:!searched?<div className="g-search-empty"><span>⌕</span><b>What&apos;s on your mind?</b><p>Search a username, a topic, or a phrase to get started.</p></div>:resultCount===0?<div className="g-search-empty"><span>✦</span><b>No matches yet.</b><p>Try another username, topic or phrase.</p></div>:<>
    {!!people.length&&<><h2 className="g-search-section-title">People <small>{people.length}</small></h2><div className="g-people-grid">{people.map(p=><article className="g-person-card" key={p.id}><div className="g-search-avatar">{p.avatar_url?<img src={p.avatar_url} alt=""/>:p.username.slice(0,1).toUpperCase()}</div><div><Link href={"/profile?u="+encodeURIComponent(p.username)}><b>@{p.username} {p.verified&&<span className="g-verified">✓</span>}</b></Link><p>{p.bio||"GUHSIP member"}</p></div><button disabled={p.id===me} onClick={()=>void toggleFollow(p.id)}>{p.id===me?"You":following.includes(p.id)?"Following":"+ Follow"}</button></article>)}</div></>}
    {!!sips.length&&<><h2 className="g-search-section-title">Sips <small>{sips.length}</small></h2>{sips.map(s=><article className="g-search-sip" key={s.id}><header><Link href={"/profile?u="+encodeURIComponent(s.profiles?.username||"")}><b>@{s.profiles?.username||"Guhsipper"}</b></Link><small>{s.community_id} · {ago(s.created_at)}</small></header>{s.body&&<p>{s.body}</p>}{s.image_url&&<img src={s.image_url} alt="Post attachment"/>}<footer><span>🍵 {s.surprises.length} teas</span><span>💬 {s.comments[0]?.count||0} comments</span><Link href={"/feed?post="+s.id}>Open conversation ↗</Link></footer></article>)}</>}
   </>}
