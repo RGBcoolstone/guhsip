@@ -36,7 +36,7 @@ export default function ProfileClient() {
     let q=supabase.from("profiles").select(cols);
     q=username?q.eq("username",username.toLowerCase()):q.eq("id",user.id);
     const {data}=await q.maybeSingle(); if(!alive)return;
-    if(!data){setMessage("We couldn't find that Guhsipper.");return;}
+    if(!data){setMessage("We couldn't find that Guhsipper.");setLoading(false);return;}
     const p=data as Profile;setProfile(p);setBio(p.bio||"");setLinks([...(p.links||[]),"","",""].slice(0,3));
     const [posts,argumentsCount,followersCount,followingCount,followRow]=await Promise.all([
       supabase.from("posts").select("id,body,image_url,created_at,community_id,post_type,rating,view_count,surprises(user_id),comments(count)").eq("author_id",p.id).order("created_at",{ascending:false}).limit(30),
@@ -46,7 +46,7 @@ export default function ProfileClient() {
       p.id===user.id?Promise.resolve({data:null}):supabase.from("follows").select("following_id").eq("follower_id",user.id).eq("following_id",p.id).maybeSingle()
     ]);
     if(!alive)return;setSips((posts.data||[]) as Sip[]);setSipCount((argumentsCount.count)||0);setLoading(false);setFollowers(followersCount.count||0);setFollowing(followingCount.count||0);setIsFollowing(!!followRow.data);
-  })();return()=>{alive=false}},[username]);
+  })().catch((error)=>{if(alive){setMessage(error instanceof Error?error.message:"Couldn't load this profile.");setLoading(false);}});return()=>{alive=false}},[username,supabase]);
 
   async function save(event:FormEvent<HTMLFormElement>){
     event.preventDefault();if(!profile||profile.id!==me)return;setBusy(true);setMessage("");
