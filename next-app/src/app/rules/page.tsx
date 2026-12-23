@@ -1,6 +1,6 @@
 import Link from "next/link";
 const groups=[
- ["Don't post",["Threats, harassment, bullying or hate.","Nudes or sexual content.","Anyone's private details (doxxing).","Rumours targeting named students, staff or private people.","Illegal content or scams."]],
+ ["Don't post",["Threats, harassment, bullying or hate.","Nudes or sexual content.","Anyone&apos;s private details (doxxing).","Rumours targeting named students, staff or private people.","Illegal content or scams."]],
  ["Who can join",["You must be 18 or older to use GUHSIP."]],
  ["Reports and moderation",["Use Report on posts, comments or profiles. Reports are reviewed by the moderation team.","Posts that receive multiple reports may be hidden while they are reviewed.","Content that breaks these rules may be removed. Repeated or serious violations can lead to account restrictions or bans. This includes harassment in direct messages."]],
  ["Your privacy",["Your email address is private and is not shown on public profiles.","Your public profile and posts are visible to the GUHSIP community.","Do not share your own or another person's sensitive personal information."]],
